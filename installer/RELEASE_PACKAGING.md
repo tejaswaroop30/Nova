@@ -38,6 +38,6 @@ This runs two reproducible steps:
 
 ## 5. Publishing to GitHub Releases
 1. Bump `APP_VERSION` in `nova_updater.py` (e.g., `1.1.0-beta` or `1.1.0`) and commit to `main`.
-2. Create a matching GitHub Release tag (e.g., `v1.1.0-beta`) at `https://github.com/tejaswaroop30/Glass-Nova/releases/new`.
+2. Create a matching GitHub Release tag (e.g., `v1.1.0-beta`) at `https://github.com/tejaswaroop30/Nova/releases/new`.
 3. Upload `dist/installer/GlassNova-Setup-<version>.exe` (and optionally `dist/GlassNova-Windows-Source-Launcher.zip`) as release assets.
 4. Once published, Nova's in-app **Settings → Software Updates → Check for Updates** will automatically detect the new release and display its release notes + verified download link.

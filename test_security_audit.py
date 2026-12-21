@@ -763,7 +763,7 @@ class ComprehensiveSecurityHardeningTests(unittest.TestCase):
             "assets": [{
                 "name": "GlassNova-v2.0.0-Windows.zip",
                 "size": 12345,
-                "browser_download_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v2.0.0/GlassNova-v2.0.0-Windows.zip",
+                "browser_download_url": "https://github.com/tejaswaroop30/Nova/releases/download/v2.0.0/GlassNova-v2.0.0-Windows.zip",
             }]
         }
         with patch.object(nova_updater.sys, "frozen", True, create=True):

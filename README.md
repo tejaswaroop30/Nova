@@ -1,16 +1,16 @@
 # Nova — AI Desktop Assistant for Windows
 
-[![Nova Tests](https://github.com/tejaswaroop30/Glass-Nova/actions/workflows/tests.yml/badge.svg)](https://github.com/tejaswaroop30/Glass-Nova/actions/workflows/tests.yml)
+[![Nova Tests](https://github.com/tejaswaroop30/Nova/actions/workflows/tests.yml/badge.svg)](https://github.com/tejaswaroop30/Nova/actions/workflows/tests.yml)
 ![Platform: Windows 10/11](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?logo=windows)
 ![Python: 3.10–3.14](https://img.shields.io/badge/Python-3.10%E2%80%933.14-3776AB?logo=python&logoColor=white)
 ![UI: PySide6](https://img.shields.io/badge/UI-PySide6-41CD52)
 
 **Nova** is an open-source, AI-powered Windows desktop assistant built in Python and PySide6. It combines real-time **Gemini Live** voice and chat interaction, offline `"Hey Nova"` wake-word activation, **Offline Local Mode**, verified **Windows desktop automation**, **screen and document understanding**, **webcam hand-gesture mouse control**, and **animated desktop companions** behind a fail-closed permission system.
 
-> **Website:** https://tejaswaroop30.github.io/Glass-Nova/
-> **Repository:** https://github.com/tejaswaroop30/Glass-Nova
-> **Latest Release (`v2.1.0-beta`):** https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v2.1.0-beta
-> **Direct Windows Download:** [GlassNova-Windows-Source-Launcher.zip](https://github.com/tejaswaroop30/Glass-Nova/releases/download/v2.1.0-beta/GlassNova-Windows-Source-Launcher.zip)
+> **Website:** https://tejaswaroop30.github.io/Nova/
+> **Repository:** https://github.com/tejaswaroop30/Nova
+> **Latest Release (`v2.1.0-beta`):** https://github.com/tejaswaroop30/Nova/releases/tag/v2.1.0-beta
+> **Direct Windows Download:** [GlassNova-Windows-Source-Launcher.zip](https://github.com/tejaswaroop30/Nova/releases/download/v2.1.0-beta/GlassNova-Windows-Source-Launcher.zip)
 
 ---
 
@@ -112,7 +112,7 @@ Nova runs as a two-process desktop architecture: a frameless PySide6 glass UI (`
 ## Installation & Quick Start
 
 ### Option 1: Beginner Download — ZIP + Guided Installer (No Git Required, Recommended)
-1. Download **[GlassNova-Windows-Source-Launcher.zip](https://github.com/tejaswaroop30/Glass-Nova/releases/download/v2.1.0-beta/GlassNova-Windows-Source-Launcher.zip)** from the [v2.1.0-beta Release](https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v2.1.0-beta) (or click **Code → Download ZIP** on GitHub for the latest `main`).
+1. Download **[GlassNova-Windows-Source-Launcher.zip](https://github.com/tejaswaroop30/Nova/releases/download/v2.1.0-beta/GlassNova-Windows-Source-Launcher.zip)** from the [v2.1.0-beta Release](https://github.com/tejaswaroop30/Nova/releases/tag/v2.1.0-beta) (or click **Code → Download ZIP** on GitHub for the latest `main`).
 2. *(Windows 11 Smart App Control tip)* Right-click the downloaded ZIP → **Properties** → check **Unblock** → **Apply → OK**, then right-click → **Extract All…** into a normal folder (e.g., `Desktop\GlassNova`).
 3. Open the extracted folder and double-click **`Install_Nova.bat`** for guided first-time setup (checks Python, creates `.venv`, installs `requirements.txt`, and offers to launch).
 4. After setup, double-click **`Start_Glass_Nova.bat`** anytime to launch Nova cleanly with no console window left open (see `INSTALL.txt` for step-by-step help).
@@ -120,15 +120,15 @@ Nova runs as a two-process desktop architecture: a frameless PySide6 glass UI (`
 ### Option 2: Clone from GitHub & Guided Setup
 1. Clone the repository:
    ```powershell
-   git clone https://github.com/tejaswaroop30/Glass-Nova.git
-   cd Glass-Nova
+   git clone https://github.com/tejaswaroop30/Nova.git
+   cd Nova
    ```
 2. Double-click **`Install_Nova.bat`** (first-time setup) or **`Start_Glass_Nova.bat`** (quick launch with no console window).
 
 ### Option 3: Manual Setup (PowerShell)
 ```powershell
-git clone https://github.com/tejaswaroop30/Glass-Nova.git
-cd Glass-Nova
+git clone https://github.com/tejaswaroop30/Nova.git
+cd Nova
 py -3 -m venv .venv
 .venv\Scripts\activate
 python -m pip install --upgrade pip

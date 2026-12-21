@@ -15,8 +15,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
-SITE_URL = "https://tejaswaroop30.github.io/Glass-Nova/"
-REPO_URL = "https://github.com/tejaswaroop30/Glass-Nova"
+SITE_URL = "https://tejaswaroop30.github.io/Nova/"
+REPO_URL = "https://github.com/tejaswaroop30/Nova"
 OLD_USERNAME = "tejaswaroop116-gif"
 
 

@@ -81,4 +81,4 @@ TROUBLESHOOTING
 - "Windows protected your PC" (SmartScreen on .bat): Click "More info"
   -> "Run anyway".
 - Need help or found a bug? Report it at:
-  https://github.com/tejaswaroop30/Glass-Nova/issues
+  https://github.com/tejaswaroop30/Nova/issues

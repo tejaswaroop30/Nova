@@ -59,8 +59,8 @@ where gh >nul 2>nul
 if %ERRORLEVEL% EQU 0 (
     echo GitHub CLI ^(gh^) detected!
     set "REPO_NAME="
-    set /p "REPO_NAME=Enter new GitHub repository name (default: Glass-Nova): "
-    if "!REPO_NAME!"=="" set "REPO_NAME=Glass-Nova"
+    set /p "REPO_NAME=Enter new GitHub repository name (default: Nova): "
+    if "!REPO_NAME!"=="" set "REPO_NAME=Nova"
     echo !REPO_NAME!| findstr /R "^[A-Za-z0-9._-][A-Za-z0-9._-]*$" >nul
     if errorlevel 1 (
         echo ERROR: Invalid repository name "!REPO_NAME!". Use only letters, numbers, dots, hyphens, or underscores.
@@ -81,7 +81,7 @@ if %ERRORLEVEL% EQU 0 (
 )
 
 echo.
-echo Enter your GitHub repository URL (for example: https://github.com/YOUR_USERNAME/Glass-Nova.git)
+echo Enter your GitHub repository URL (for example: https://github.com/YOUR_USERNAME/Nova.git)
 echo (If you haven't created an empty repo on GitHub yet, create one at https://github.com/new first)
 set "REMOTE_URL="
 set /p "REMOTE_URL=GitHub Remote URL (or press Enter to skip remote push for now): "
@@ -103,7 +103,7 @@ if not "!REMOTE_URL!"=="" (
     echo.
     echo Local Git repository is initialized and committed on branch 'main'.
     echo Whenever you are ready to push to GitHub, run:
-    echo   git remote add origin https://github.com/YOUR_USERNAME/Glass-Nova.git
+    echo   git remote add origin https://github.com/YOUR_USERNAME/Nova.git
     echo   git push -u origin main
 )
 

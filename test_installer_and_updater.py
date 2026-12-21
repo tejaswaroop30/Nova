@@ -66,23 +66,23 @@ class SemanticVersionAndUrlTests(unittest.TestCase):
             compare_versions("1.0.0", "invalid")
 
     def test_strict_official_github_release_url_validation(self):
-        self.assertTrue(is_trusted_release_url("https://github.com/tejaswaroop30/Glass-Nova/releases"))
-        self.assertTrue(is_trusted_release_url("https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0"))
-        self.assertTrue(is_trusted_release_url("https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"))
+        self.assertTrue(is_trusted_release_url("https://github.com/tejaswaroop30/Nova/releases"))
+        self.assertTrue(is_trusted_release_url("https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0"))
+        self.assertTrue(is_trusted_release_url("https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"))
 
         # Reject untrusted hosts, schemes, repos, spoofed suffixes, traversal, and injection chars
         for bad in (
-            "http://github.com/tejaswaroop30/Glass-Nova/releases",
-            "https://github.com/tejaswaroop30/Glass-Nova/releases-fake",
-            "https://github.com/tejaswaroop30/Glass-Nova/releases_evil/tag/v1.0.0",
-            "https://github.com/tejaswaroop30/Glass-Nova/releases2",
+            "http://github.com/tejaswaroop30/Nova/releases",
+            "https://github.com/tejaswaroop30/Nova/releases-fake",
+            "https://github.com/tejaswaroop30/Nova/releases_evil/tag/v1.0.0",
+            "https://github.com/tejaswaroop30/Nova/releases2",
             "javascript:alert(1)",
             "file:///C:/Windows/System32/cmd.exe",
-            "https://github.com.evil.com/tejaswaroop30/Glass-Nova/releases",
-            "https://github.com/otheruser/Glass-Nova/releases",
+            "https://github.com.evil.com/tejaswaroop30/Nova/releases",
+            "https://github.com/otheruser/Nova/releases",
             "https://github.com/tejaswaroop30/OtherRepo/releases",
-            "https://github.com/tejaswaroop30/Glass-Nova/releases/../../other/repo",
-            "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.0.0\" && calc",
+            "https://github.com/tejaswaroop30/Nova/releases/../../other/repo",
+            "https://github.com/tejaswaroop30/Nova/releases/tag/v1.0.0\" && calc",
             "",
         ):
             self.assertFalse(is_trusted_release_url(bad), f"Expected untrusted URL to be rejected: {bad}")
@@ -93,7 +93,7 @@ class GitHubReleaseParsingAndNetworkTests(unittest.TestCase):
         payload = {
             "tag_name": "v2.0.0",
             "name": "Nova v2.0.0",
-            "html_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v2.0.0",
+            "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v2.0.0",
             "body": "Major update with signed installer.",
             "published_at": "2026-12-01T00:00:00Z",
         }
@@ -344,19 +344,19 @@ class OneClickUpdaterSecurityAndDownloadTests(unittest.TestCase):
         payload = {
             "tag_name": "v1.2.0",
             "name": "Nova v1.2.0",
-            "html_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
+            "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
             "body": "Bug fixes and one-click updater.",
             "assets": [
                 {
                     "name": "checksums.txt",
                     "size": 120,
-                    "browser_download_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/checksums.txt",
+                    "browser_download_url": "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/checksums.txt",
                 },
                 {
                     "name": "GlassNova-Setup-1.2.0.exe",
                     "size": 182000000,
                     "digest": f"sha256:{digest}",
-                    "browser_download_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
+                    "browser_download_url": "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
                 },
             ],
         }
@@ -371,13 +371,13 @@ class OneClickUpdaterSecurityAndDownloadTests(unittest.TestCase):
         # Body SHA-256 fallback when API asset.digest is omitted
         payload_fallback = {
             "tag_name": "v1.2.0",
-            "html_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
+            "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
             "body": f"Release notes\nSHA-256: `{digest.upper()}`\n",
             "assets": [
                 {
                     "name": "GlassNova-Setup-1.2.0.exe",
                     "size": 1024,
-                    "browser_download_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
+                    "browser_download_url": "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
                 },
             ],
         }
@@ -388,7 +388,7 @@ class OneClickUpdaterSecurityAndDownloadTests(unittest.TestCase):
         # Untrusted asset URL is ignored
         payload_bad_asset = {
             "tag_name": "v1.2.0",
-            "html_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
+            "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
             "assets": [
                 {
                     "name": "GlassNova-Setup-1.2.0.exe",
@@ -405,15 +405,15 @@ class OneClickUpdaterSecurityAndDownloadTests(unittest.TestCase):
     def test_asset_and_redirect_url_validation(self):
         self.assertTrue(
             is_trusted_asset_url(
-                "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
+                "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
             )
         )
         for bad in (
-            "http://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
-            "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
-            "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/readme.txt",
-            "https://github.com/other/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
-            "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/../../evil.exe",
+            "http://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
+            "https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
+            "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/readme.txt",
+            "https://github.com/other/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
+            "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/../../evil.exe",
         ):
             self.assertFalse(is_trusted_asset_url(bad), f"Expected rejected asset URL: {bad}")
 
@@ -441,10 +441,10 @@ class OneClickUpdaterSecurityAndDownloadTests(unittest.TestCase):
             status="update_available",
             current_version="1.1.0-beta",
             latest_version="v1.2.0",
-            release_url="https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
+            release_url="https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
             asset_name="GlassNova-Setup-1.2.0.exe",
             asset_size=len(payload),
-            asset_download_url="https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
+            asset_download_url="https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
             asset_sha256=digest,
         )
         progress_events = []
@@ -481,7 +481,7 @@ class OneClickUpdaterSecurityAndDownloadTests(unittest.TestCase):
 
     def test_download_rejects_missing_digest_corrupted_truncated_non_pe_cancelled_and_network_error(self):
         payload, digest = self._make_fake_pe(64 * 1024)
-        base_url = "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
+        base_url = "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
 
         class _FakeResp(io.BytesIO):
             def __init__(self, data: bytes):
@@ -714,10 +714,10 @@ class OneClickUpdaterUiTests(unittest.TestCase):
             latest_version="v1.2.0",
             release_name="Nova v1.2.0",
             release_notes="One-click update test",
-            release_url="https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
+            release_url="https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
             asset_name="GlassNova-Setup-1.2.0.exe",
             asset_size=10 * 1024 * 1024,
-            asset_download_url="https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
+            asset_download_url="https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
             asset_sha256="A" * 64,
         )
         host._apply_update_check_result(update)
@@ -795,10 +795,10 @@ class OneClickUpdaterUiTests(unittest.TestCase):
             status="update_available",
             current_version="1.1.0-beta",
             latest_version="v1.2.0",
-            release_url="https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
+            release_url="https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
             asset_name="GlassNova-Setup-1.2.0.exe",
             asset_size=1024,
-            asset_download_url="https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
+            asset_download_url="https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
             asset_sha256="A" * 64,
         )
         host._apply_update_check_result(update)
@@ -835,10 +835,10 @@ class OneClickUpdaterUiTests(unittest.TestCase):
             status="update_available",
             current_version="1.1.0-beta",
             latest_version="v1.2.0",
-            release_url="https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
+            release_url="https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
             asset_name="GlassNova-Setup-1.2.0.exe",
             asset_size=1024,
-            asset_download_url="https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
+            asset_download_url="https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe",
             asset_sha256="A" * 64,
         )
         host._apply_update_check_result(update)
@@ -882,7 +882,7 @@ class ReviewHardeningTests(unittest.TestCase):
         from urllib.request import Request
         handler = _SafeGitHubRedirectHandler()
         orig_req = Request(
-            "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
+            "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
         )
 
         # Untrusted redirect host must raise URLError
@@ -903,7 +903,7 @@ class ReviewHardeningTests(unittest.TestCase):
         )
 
     def test_oversized_download_rejected_via_content_length_and_streaming(self):
-        base_url = "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
+        base_url = "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
         upd = UpdateCheckResult(
             status="update_available",
             current_version="1.1.0-beta",
@@ -992,12 +992,12 @@ class ReviewHardeningTests(unittest.TestCase):
     def test_release_notes_sha256_fallback_avoids_wrong_asset_hash(self):
         zip_hash = "1" * 64
         exe_hash = "2" * 64
-        base_url = "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
+        base_url = "https://github.com/tejaswaroop30/Nova/releases/download/v1.2.0/GlassNova-Setup-1.2.0.exe"
 
         # 1. Body lists checksum only for a different .zip asset -> must NOT assign it to .exe
         payload_other = {
             "tag_name": "v1.2.0",
-            "html_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
+            "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
             "body": f"GlassNova-Portable-1.2.0.zip SHA-256: {zip_hash}\n",
             "assets": [{"name": "GlassNova-Setup-1.2.0.exe", "size": 1024, "browser_download_url": base_url}],
         }
@@ -1007,7 +1007,7 @@ class ReviewHardeningTests(unittest.TestCase):
         # 2. Body lists checksums for both .zip and .exe -> selects exact .exe checksum
         payload_both = {
             "tag_name": "v1.2.0",
-            "html_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
+            "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v1.2.0",
             "body": f"GlassNova-Portable-1.2.0.zip SHA-256: {zip_hash}\nGlassNova-Setup-1.2.0.exe SHA-256: {exe_hash}\n",
             "assets": [{"name": "GlassNova-Setup-1.2.0.exe", "size": 1024, "browser_download_url": base_url}],
         }
@@ -1047,12 +1047,12 @@ class ReviewHardeningTests(unittest.TestCase):
             # 1. Payload with only Source ZIP selects it and extracts SHA-256 from release notes
             payload = {
                 "tag_name": "v1.3.0-beta",
-                "html_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.3.0-beta",
+                "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v1.3.0-beta",
                 "body": f"- `GlassNova-Windows-Source-Launcher.zip` SHA-256: `{zip_sha}`\n",
                 "assets": [{
                     "name": "GlassNova-Windows-Source-Launcher.zip",
                     "size": zip_size,
-                    "browser_download_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/download/v1.3.0-beta/GlassNova-Windows-Source-Launcher.zip",
+                    "browser_download_url": "https://github.com/tejaswaroop30/Nova/releases/download/v1.3.0-beta/GlassNova-Windows-Source-Launcher.zip",
                 }],
             }
             res = parse_github_release_payload(payload, current_version="1.2.0-beta")

@@ -35,7 +35,7 @@ jobs:
       TO_VERSION: ${{ inputs.to_version }}
       TO_SHA256: ${{ inputs.to_sha256 }}
       REPO_OWNER: tejaswaroop30
-      REPO_NAME: Glass-Nova
+      REPO_NAME: Nova
       APP_GUID: "{7B4E6C18-9F3D-4A82-B1E5-2C8D94F1A0E3}_is1"
 
     steps:
@@ -64,7 +64,7 @@ jobs:
             return $null
           }
 
-          $workDir = Join-Path $env:RUNNER_TEMP "glass-nova-upgrade-test"
+          $workDir = Join-Path $env:RUNNER_TEMP "nova-upgrade-test"
           $installDir = Join-Path $env:LOCALAPPDATA "Programs\Nova"
           $userDataDir = Join-Path $env:APPDATA "PC_Complete_Assistant"
           New-Item -ItemType Directory -Force -Path $workDir | Out-Null

@@ -1,7 +1,7 @@
 """nova_updater.py - Safe, verified one-click GitHub Releases updater for Nova.
 
 Security guarantees:
-- Checks ONLY the official tejaswaroop30/Glass-Nova GitHub Releases API over HTTPS.
+- Checks ONLY the official tejaswaroop30/Nova GitHub Releases API over HTTPS.
 - Strictly validates release URLs, asset download URLs, and HTTPS redirect hosts.
 - Downloads strictly into a dedicated temp directory (%TEMP%/GlassNova/updates), never into the app/dev folder.
 - Verifies downloaded installer size, PE header, and official SHA-256 digest before allowing execution.
@@ -31,7 +31,7 @@ import zipfile
 
 APP_VERSION = "2.1.0-beta"
 GITHUB_OWNER = "tejaswaroop30"
-GITHUB_REPO = "Glass-Nova"
+GITHUB_REPO = "Nova"
 OFFICIAL_REPO_PREFIX = f"/{GITHUB_OWNER.lower()}/{GITHUB_REPO.lower()}/"
 RELEASES_API_URL = f"https://api.github.com/repos/{GITHUB_OWNER}/{GITHUB_REPO}/releases/latest"
 RELEASES_PAGE_URL = f"https://github.com/{GITHUB_OWNER}/{GITHUB_REPO}/releases"
@@ -127,7 +127,7 @@ def is_update_available(current_version: str, latest_version: str) -> bool:
 
 
 def is_trusted_release_url(url: str) -> bool:
-    """Validate that a release URL points strictly to the official Glass-Nova GitHub repository over HTTPS."""
+    """Validate that a release URL points strictly to the official Nova GitHub repository over HTTPS."""
     if not isinstance(url, str):
         return False
     raw = url.strip()
@@ -196,7 +196,7 @@ class _SafeGitHubRedirectHandler(HTTPRedirectHandler):
 
 
 def open_trusted_release_url(url: str) -> bool:
-    """Open a validated official Glass-Nova release URL in the user's default browser."""
+    """Open a validated official Nova release URL in the user's default browser."""
     target = url if is_trusted_release_url(url) else RELEASES_PAGE_URL
     if not is_trusted_release_url(target):
         return False
@@ -391,7 +391,7 @@ def check_for_updates(
     timeout: float = 8.0,
     fetcher: Optional[Callable[[str, float], bytes]] = None,
 ) -> UpdateCheckResult:
-    """Query the official Glass-Nova GitHub Releases API safely without ever raising."""
+    """Query the official Nova GitHub Releases API safely without ever raising."""
     def _default_fetch(url: str, to: float) -> bytes:
         req = Request(
             url,

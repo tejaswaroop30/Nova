@@ -13,8 +13,8 @@
 
 #define MyAppName "Nova"
 #define MyAppPublisher "Nova Project"
-#define MyAppURL "https://tejaswaroop30.github.io/Glass-Nova/"
-#define MyAppRepoURL "https://github.com/tejaswaroop30/Glass-Nova"
+#define MyAppURL "https://tejaswaroop30.github.io/Nova/"
+#define MyAppRepoURL "https://github.com/tejaswaroop30/Nova"
 #define MyAppExeName "GlassNova.exe"
 #define SourceDistDir "..\dist\GlassNova"
 

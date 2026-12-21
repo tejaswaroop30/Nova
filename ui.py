@@ -1302,7 +1302,7 @@ class Nova(QMainWindow):
         # Software Updates section (verified one-click GitHub Releases updater)
         upd_box, upd_v = self.panel(
             'Software Updates',
-            'Checks official Glass-Nova GitHub Releases, verifies SHA-256 integrity, and installs only with your approval.',
+            'Checks official Nova GitHub Releases, verifies SHA-256 integrity, and installs only with your approval.',
         )
         self._latest_update_url = RELEASES_PAGE_URL
         self._latest_update_result = None
@@ -3849,7 +3849,7 @@ class Nova(QMainWindow):
             return
         self.update_check_btn.setEnabled(False)
         self.update_status_lbl.setStyleSheet('color: #a5f1ff;')
-        self.update_status_lbl.setText('Checking official Glass-Nova GitHub Releases…')
+        self.update_status_lbl.setText('Checking official Nova GitHub Releases…')
 
         class _UpdateWorker(QThread):
             finished_result = Signal(object)

@@ -6,8 +6,8 @@ Thank you for your interest in contributing to **Nova**!
 
 1. Fork the repository and clone your fork:
    ```powershell
-   git clone https://github.com/tejaswaroop30/Glass-Nova.git
-   cd Glass-Nova
+   git clone https://github.com/tejaswaroop30/Nova.git
+   cd Nova
    ```
 2. Create a Python 3.10–3.14 virtual environment (3.11 or 3.12 recommended) and install dependencies:
    ```powershell

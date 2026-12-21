@@ -125,7 +125,7 @@ class TestSkyCoreReflexUpgrade2InstantWebShortcuts(unittest.TestCase):
             ("Go to GitHub", "https://github.com"),
             ("Open Google Drive", "https://drive.google.com"),
             ("Visit openai.com", "https://openai.com"),
-            ("Open github.com/tejaswaroop30/Glass-Nova", "https://github.com/tejaswaroop30/Glass-Nova"),
+            ("Open github.com/tejaswaroop30/Nova", "https://github.com/tejaswaroop30/Nova"),
         ]
         for prompt, expected_url in cases:
             with self.subTest(prompt=prompt):
