@@ -85,7 +85,7 @@ pause
 exit /b 1
 
 :check_deps
-"%VENV_PY%" -c "import PySide6, google.genai, sounddevice, vosk, comtypes, psutil, PIL, pypdf, cv2" >nul 2>&1
+"%VENV_PY%" -c "import PySide6, google.genai, sounddevice, vosk, comtypes, psutil, PIL, pypdf, cv2, pyautogui, numpy, dotenv" >nul 2>&1
 if errorlevel 1 (
     echo [Nova] Missing core packages detected. Installing from requirements.txt...
     set "NEED_INSTALL=1"

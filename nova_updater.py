@@ -34,6 +34,7 @@ GITHUB_OWNER = "tejaswaroop30"
 GITHUB_REPO = "Nova"
 OFFICIAL_REPO_PREFIX = f"/{GITHUB_OWNER.lower()}/{GITHUB_REPO.lower()}/"
 RELEASES_API_URL = f"https://api.github.com/repos/{GITHUB_OWNER}/{GITHUB_REPO}/releases/latest"
+RELEASES_LIST_API_URL = f"https://api.github.com/repos/{GITHUB_OWNER}/{GITHUB_REPO}/releases?per_page=15"
 RELEASES_PAGE_URL = f"https://github.com/{GITHUB_OWNER}/{GITHUB_REPO}/releases"
 
 _TRUSTED_REDIRECT_HOSTS = frozenset({
@@ -328,8 +329,54 @@ class DownloadResult:
     message: str = ""
 
 
+def _is_prerelease_version(version_str: str) -> bool:
+    """Return True if *version_str* is a prerelease SemVer (e.g. '2.1.0-beta')."""
+    parsed = parse_semver(version_str)
+    return bool(parsed is not None and parsed[3] == 0)
+
+
+def select_release_for_channel(payload: Any, current_version: str = APP_VERSION) -> Any:
+    """Select the newest allowed GitHub release from either a single release dict or a releases list.
+
+    - Stable builds only consider non-draft, non-prerelease releases.
+    - Prerelease/beta builds consider both newer prereleases and newer stable releases.
+    """
+    if isinstance(payload, dict):
+        return payload
+    if not isinstance(payload, list):
+        return None
+    allow_prerelease = _is_prerelease_version(current_version)
+    candidates: list[tuple[tuple[int, int, int, int, int, int], dict[str, Any]]] = []
+    fallback_first: Optional[dict[str, Any]] = None
+    for item in payload:
+        if not isinstance(item, dict) or item.get("draft"):
+            continue
+        tag = str(item.get("tag_name") or item.get("name") or "").strip()
+        is_pre = bool(item.get("prerelease")) or _is_prerelease_version(tag)
+        if is_pre and not allow_prerelease:
+            continue
+        if fallback_first is None:
+            fallback_first = item
+        parsed = parse_semver(tag)
+        if parsed is not None:
+            candidates.append((parsed, item))
+    if candidates:
+        candidates.sort(key=lambda pair: pair[0], reverse=True)
+        return candidates[0][1]
+    return fallback_first
+
+
 def parse_github_release_payload(payload: Any, current_version: str = APP_VERSION) -> UpdateCheckResult:
-    """Parse and validate a GitHub Releases API JSON object into an UpdateCheckResult."""
+    """Parse and validate a GitHub Releases API JSON object (or list) into an UpdateCheckResult."""
+    if isinstance(payload, list):
+        selected = select_release_for_channel(payload, current_version=current_version)
+        if selected is None:
+            return UpdateCheckResult(
+                status="error",
+                current_version=current_version,
+                message="No published GitHub release was found yet.",
+            )
+        payload = selected
     if not isinstance(payload, dict):
         return UpdateCheckResult(
             status="error",
@@ -403,9 +450,10 @@ def check_for_updates(
         with urlopen(req, timeout=to) as resp:
             return resp.read(262144)
 
+    api_url = RELEASES_LIST_API_URL if _is_prerelease_version(current_version) else RELEASES_API_URL
     fetch_fn = fetcher or _default_fetch
     try:
-        raw_bytes = fetch_fn(RELEASES_API_URL, timeout)
+        raw_bytes = fetch_fn(api_url, timeout)
     except HTTPError as exc:
         if exc.code in (403, 429):
             return UpdateCheckResult(

@@ -196,32 +196,14 @@ Nova is designed around **fail-closed permission enforcement**:
 
 ## Testing
 
-Nova includes **30+ automated test suites (`494+` unit tests + E2E + integration)** including full SkyCore Phases 1–6 & audit regression suites verified via GitHub Actions (`.github/workflows/tests.yml`):
+Nova includes **44 automated test suites (`580+` unit, security, voice, and SkyCore integration tests)** verified via GitHub Actions (`.github/workflows/tests.yml`):
 
 ```powershell
-# Syntax check across all Python modules
-.venv\Scripts\python.exe -B -c "import ast, pathlib; [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in sorted(pathlib.Path('.').glob('*.py'))]; print('AST OK')"
+# Recursive AST syntax check across all Python modules (root + nova/)
+.venv\Scripts\python.exe -B -c "import ast, pathlib; skip={'.venv','build','dist','__pycache__'}; files = sorted(p for p in pathlib.Path('.').rglob('*.py') if not (set(p.parts) & skip)); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in files]; print(f'AST OK ({len(files)} files)')"
 
-# Run automated test suites
-.venv\Scripts\python.exe -B test_security_audit.py -v
-.venv\Scripts\python.exe -B test_offline_capability.py -v
-.venv\Scripts\python.exe -B test_lifecycle_and_voice_controls.py -v
-.venv\Scripts\python.exe -B test_website.py -v
-.venv\Scripts\python.exe -B test_nus_feature_pack.py -v
-.venv\Scripts\python.exe -B test_workflows_milestone.py -v
-.venv\Scripts\python.exe -B test_installer_and_updater.py -v
-.venv\Scripts\python.exe -B test_product_upgrades.py -v
-.venv\Scripts\python.exe -B test_onboarding.py -v
-.venv\Scripts\python.exe -B test_spotlight.py -v
-.venv\Scripts\python.exe -B test_chat_history.py -v
-.venv\Scripts\python.exe -B test_attachments.py -v
-.venv\Scripts\python.exe -B test_clipboard_ai.py -v
-.venv\Scripts\python.exe -B test_productivity.py -v
-.venv\Scripts\python.exe -B test_ui_themes.py -v
-.venv\Scripts\python.exe -B test_v2_copilot.py -v
-.venv\Scripts\python.exe -B test_upgrade_integration.py
-.venv\Scripts\python.exe -B test_screen_interaction.py -v
-.venv\Scripts\python.exe -B test_pipeline_e2e.py
+# Run the entire automated test suite
+.venv\Scripts\python.exe -B -m unittest discover -s . -p "test_*.py" -t . -v
 ```
 
 ---

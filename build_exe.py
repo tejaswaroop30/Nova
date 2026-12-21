@@ -103,16 +103,23 @@ EXCLUDE_MODULES = [
     "notebook",
 ]
 
-# Native binaries & data required at runtime by Vosk (libvosk.dll), sounddevice (PortAudio), ONNX Runtime, Faster-Whisper, and MediaPipe
+# Native binaries & data required at runtime by Vosk (libvosk.dll), sounddevice (PortAudio), ONNX Runtime, and MediaPipe
 COLLECT_BINARIES = [
     "vosk",
     "sounddevice",
     "onnxruntime",
-    "ctranslate2",
 ]
 
 COLLECT_DATA = [
     "mediapipe",
+]
+
+# Optional Faster-Whisper packages — collected automatically only when installed in the build environment
+OPTIONAL_COLLECT_BINARIES = [
+    "ctranslate2",
+]
+
+OPTIONAL_COLLECT_DATA = [
     "faster_whisper",
 ]
 
@@ -153,10 +160,17 @@ def build_command() -> list[str]:
         cmd.extend(["--add-data", entry])
     for mod in HIDDEN_IMPORTS:
         cmd.extend(["--hidden-import", mod])
+    import importlib.util
     for pkg in COLLECT_BINARIES:
         cmd.extend(["--collect-binaries", pkg])
+    for pkg in OPTIONAL_COLLECT_BINARIES:
+        if importlib.util.find_spec(pkg) is not None:
+            cmd.extend(["--collect-binaries", pkg])
     for pkg in COLLECT_DATA:
         cmd.extend(["--collect-data", pkg])
+    for pkg in OPTIONAL_COLLECT_DATA:
+        if importlib.util.find_spec(pkg) is not None:
+            cmd.extend(["--collect-data", pkg])
     for pkg in COLLECT_SUBMODULES:
         cmd.extend(["--collect-submodules", pkg])
     for excl in EXCLUDE_MODULES:

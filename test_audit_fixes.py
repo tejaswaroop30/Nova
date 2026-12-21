@@ -90,6 +90,48 @@ class TestUltraModeAndAuditFixes(unittest.TestCase):
         self.assertIn("skycore_control", nova_offline_agent._OFFLINE_SYSTEM_PROMPT)
         self.assertIn("Ultra Mode", nova_offline_agent._OFFLINE_SYSTEM_PROMPT)
 
+    def test_beta_updater_discovers_newer_beta_and_stable_ignores_prerelease(self):
+        import json
+        import nova_updater
+
+        releases_list = [
+            {"tag_name": "v2.2.0-beta.1", "prerelease": True, "draft": False, "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v2.2.0-beta.1"},
+            {"tag_name": "v2.0.0", "prerelease": False, "draft": False, "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v2.0.0"},
+            {"tag_name": "v9.0.0-draft", "prerelease": False, "draft": True, "html_url": "https://github.com/tejaswaroop30/Nova/releases/tag/v9.0.0-draft"},
+        ]
+        seen_urls = []
+
+        def fake_fetch(url, timeout):
+            seen_urls.append(url)
+            return json.dumps(releases_list).encode("utf-8")
+
+        res_beta = nova_updater.check_for_updates(current_version="2.1.0-beta", fetcher=fake_fetch)
+        self.assertEqual(seen_urls[-1], nova_updater.RELEASES_LIST_API_URL)
+        self.assertEqual(res_beta.status, "update_available")
+        self.assertEqual(res_beta.latest_version, "v2.2.0-beta.1")
+
+        # Stable channel ignores prereleases and drafts
+        selected_stable = nova_updater.select_release_for_channel(releases_list, current_version="1.9.0")
+        self.assertEqual(selected_stable["tag_name"], "v2.0.0")
+
+    def test_build_installer_check_fails_without_iscc_unless_source_only(self):
+        from unittest.mock import patch
+        import build_installer
+
+        with patch.object(build_installer, "find_iscc", return_value=None):
+            self.assertEqual(build_installer.main(["--check"]), 1)
+            self.assertEqual(build_installer.main(["--check", "--source-only"]), 0)
+
+    def test_launcher_smoke_check_includes_eager_imports_and_requirements_has_onnxruntime(self):
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parent
+        bat = (root / "Start_Nova.bat").read_text(encoding="utf-8")
+        for mod in ("pyautogui", "numpy", "dotenv"):
+            self.assertIn(mod, bat)
+        reqs = (root / "requirements.txt").read_text(encoding="utf-8").lower()
+        self.assertIn("onnxruntime", reqs)
+
 
 if __name__ == "__main__":
     unittest.main()

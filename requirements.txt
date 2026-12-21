@@ -11,6 +11,7 @@ numpy>=1.26.0,<3.0.0
 pycaw>=20240210
 comtypes>=1.4.0,<2.0.0
 vosk>=0.3.45,<1.0.0
+onnxruntime>=1.19.0,<2.0.0
 
 # Windows desktop, screen & document agents
 psutil>=5.9.0,<8.0.0

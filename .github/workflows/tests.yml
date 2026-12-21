@@ -24,45 +24,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Verify Python syntax across all modules
+      - name: Verify Python syntax across all modules (recursive)
         run: |
-          python -B -c "import ast, pathlib; files = sorted(pathlib.Path('.').glob('*.py')); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in files]; print(f'AST syntax check passed for {len(files)} Python files.')"
+          python -B -c "import ast, pathlib; skip={'.venv','build','dist','__pycache__'}; files = sorted(p for p in pathlib.Path('.').rglob('*.py') if not (set(p.parts) & skip)); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in files]; print(f'AST syntax check passed for {len(files)} Python files.')"
 
-      - name: Run security audit and reliability tests
+      - name: Run full Nova test suite (all test_*.py suites)
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          python -B test_security_audit.py -v
-          python -B test_offline_capability.py -v
-          python -B test_lifecycle_and_voice_controls.py -v
-          python -B test_website.py -v
-
-      - name: Run Nova feature pack unit tests
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: |
-          python -B test_nus_feature_pack.py -v
-          python -B test_workflows_milestone.py -v
-          python -B test_installer_and_updater.py -v
-          python -B test_product_upgrades.py -v
-          python -B test_onboarding.py -v
-          python -B test_spotlight.py -v
-          python -B test_chat_history.py -v
-          python -B test_attachments.py -v
-          python -B test_clipboard_ai.py -v
-          python -B test_productivity.py -v
-          python -B test_ui_themes.py -v
-          python -B test_v2_copilot.py -v
-
-      - name: Run Nova integration tests
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: |
-          python -B test_upgrade_integration.py
-
-      - name: Run screen interaction and permission pipeline tests
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: |
-          python -B test_screen_interaction.py -v
-          python -B test_pipeline_e2e.py
+          python -B -m unittest discover -s . -p "test_*.py" -t . -v

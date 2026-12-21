@@ -59,8 +59,10 @@ def validate_packaging_setup() -> dict:
     iss_text = ISS_PATH.read_text(encoding="utf-8") if iss_exists else ""
     iscc = find_iscc()
     data_entries = build_exe.collect_data_entries()
+    source_ok = iss_exists and len(data_entries) > 0 and "nova_updater" in build_exe.HIDDEN_IMPORTS
     return {
-        "ok": iss_exists and len(data_entries) > 0 and "nova_updater" in build_exe.HIDDEN_IMPORTS,
+        "ok": source_ok,
+        "ready_to_compile": source_ok and (iscc is not None),
         "version": APP_VERSION,
         "iss_path": str(ISS_PATH),
         "iss_exists": iss_exists,
@@ -76,7 +78,8 @@ def validate_packaging_setup() -> dict:
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Build Nova Windows Installer (Inno Setup 6).")
-    parser.add_argument("--check", action="store_true", help="Validate packaging configuration without building.")
+    parser.add_argument("--check", action="store_true", help="Validate packaging configuration and Inno Setup availability.")
+    parser.add_argument("--source-only", action="store_true", help="With --check, succeed if source packaging is valid even when Inno Setup is not installed.")
     parser.add_argument("--skip-exe", action="store_true", help="Skip PyInstaller step and reuse dist/GlassNova/.")
     args = parser.parse_args(argv)
 
@@ -87,9 +90,12 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"  PyInstaller Specs : {info['hidden_imports_count']} hidden imports, {info['data_entries_count']} data entries")
         print(f"  User Data Guard   : {'OK' if info['preserves_user_data'] else 'MISSING'}")
         print(f"  Secret .env Guard : {'OK' if info['excludes_env'] else 'MISSING'}")
+        print(f"  Source Packaging  : {'OK' if info['ok'] else 'FAILED'}")
         print(f"  ISCC.exe Compiler : {info['iscc_path'] or 'Not installed (install Inno Setup 6 to compile .exe)'}")
         print(f"  Expected Output   : {info['expected_output']}")
-        return 0 if info["ok"] else 1
+        if args.source_only:
+            return 0 if info["ok"] else 1
+        return 0 if info["ready_to_compile"] else 1
 
     if not info["iss_exists"]:
         print(f"ERROR: Missing Inno Setup script at {ISS_PATH}", file=sys.stderr)
