@@ -124,12 +124,14 @@ def _send_ctrl_w() -> None:
         VK_W = 0x57
         KEYEVENTF_KEYUP = 0x0002
         user32.keybd_event(VK_CONTROL, 0, 0, 0)
-        time.sleep(0.03)
-        user32.keybd_event(VK_W, 0, 0, 0)
-        time.sleep(0.04)
-        user32.keybd_event(VK_W, 0, KEYEVENTF_KEYUP, 0)
-        time.sleep(0.02)
-        user32.keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, 0)
+        try:
+            time.sleep(0.03)
+            user32.keybd_event(VK_W, 0, 0, 0)
+            time.sleep(0.04)
+            user32.keybd_event(VK_W, 0, KEYEVENTF_KEYUP, 0)
+            time.sleep(0.02)
+        finally:
+            user32.keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, 0)
         return
     except Exception:
         pass
@@ -586,17 +588,19 @@ def control_youtube_video(action: str = "seek", timestamp: str = "", seconds: in
     _force_foreground_window(chosen_hwnd)
     time.sleep(0.16)
 
-    metrics = get_screen_metrics()
+    metrics = get_screen_metrics(prefer_active_monitor=True, target_hwnd=int(chosen_hwnd or 0))
     sw, sh = metrics["width"], metrics["height"]
+    ox, oy = metrics["origin_x"], metrics["origin_y"]
     try:
-        pyautogui.moveTo(int(sw * 0.45), int(sh * 0.55), duration=0.10)
+        import ctypes
+        ctypes.windll.user32.SetCursorPos(int(ox + sw * 0.45), int(oy + sh * 0.55))
         time.sleep(0.15)
     except Exception:
         pass
 
     before_state = inspect_yt(chosen_hwnd)
 
-    if act in ("play", " resume", "resume"):
+    if act in ("play", "resume"):
         if before_state.get("playing") is True:
             return {"ok": True, "verified": True, "message": "Verified YouTube playback is already active."}
         inv = uia_find_and_invoke(("Play (k)", "Play"), [chosen_hwnd], invoke=True)

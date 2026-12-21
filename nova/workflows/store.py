@@ -65,7 +65,10 @@ class WorkflowStore:
         return out
 
     def delete(self, workflow_id: str) -> bool:
-        clean_id = Path(str(workflow_id)).name
+        raw_id = str(workflow_id or "").strip()
+        if not raw_id or raw_id in (".", "..") or "/" in raw_id or "\\" in raw_id or ".." in raw_id:
+            return False
+        clean_id = Path(raw_id).name
         if clean_id.endswith(".json"):
             target = (self.directory / clean_id).resolve()
         else:

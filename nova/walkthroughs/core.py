@@ -98,6 +98,7 @@ class Walkthrough:
         """Advance to the next step. Returns the new current step, or None if finished."""
         if not self.active:
             return None
+        self.paused = False
         if self.index + 1 >= len(self.steps):
             self.active = False
             return None
@@ -107,6 +108,7 @@ class Walkthrough:
     def back(self) -> Optional[WalkthroughStep]:
         """Go back to the previous step. Returns the new current step."""
         if self.active:
+            self.paused = False
             self.index = max(0, self.index - 1)
         return self.current
 
@@ -157,9 +159,12 @@ def walkthrough_from_plan(title: str, plan: list[dict]) -> Walkthrough:
     for item in plan:
         if not isinstance(item, dict):
             continue
+        instr = str(item.get("instruction") or item.get("description") or "").strip()
+        if not instr:
+            continue
         steps.append(WalkthroughStep(
             title=str(item.get("title") or "Next step").strip(),
-            instruction=str(item.get("instruction") or item.get("description") or "").strip(),
+            instruction=instr,
             target_label=item.get("target_label"),
             caution=item.get("caution"),
         ))

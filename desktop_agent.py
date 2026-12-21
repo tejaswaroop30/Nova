@@ -190,11 +190,6 @@ def _physical_click(cx: int, cy: int, button: str = "left", clicks: int = 1) -> 
         time.sleep(0.05)
 
     try:
-        pyautogui.moveTo(cx, cy, duration=0.04)
-    except Exception:
-        pass
-
-    try:
         import ctypes
         user32 = ctypes.windll.user32
         user32.SetCursorPos(cx, cy)
@@ -297,6 +292,8 @@ def find_element_via_uia(name: str) -> Optional[Tuple[int, int]]:
     target_norm, target_stem = _normalize_ui_label(target_lower)
     if not target_norm:
         return None
+    from nova.desktop.click.coordinate import get_virtual_screen_bounds
+    vx, vy, vw, vh = get_virtual_screen_bounds()
     metrics = get_screen_metrics()
     sw, sh = metrics["width"], metrics["height"]
     try:
@@ -318,7 +315,7 @@ def find_element_via_uia(name: str) -> Optional[Tuple[int, int]]:
                     return None
                 cx = rect.left + w // 2
                 cy = rect.top + h // 2
-                if cx < 0 or cy < 0 or cx >= sw or cy >= sh:
+                if cx < vx or cy < vy or cx >= vx + vw or cy >= vy + vh:
                     return None
                 return cx, cy
             except Exception:
@@ -437,6 +434,8 @@ def find_element_rect_via_uia(name: str) -> Optional[Tuple[int, int, int, int]]:
     target_norm, target_stem = _normalize_ui_label(target_lower)
     if not target_norm:
         return None
+    from nova.desktop.click.coordinate import get_virtual_screen_bounds
+    vx, vy, vw, vh = get_virtual_screen_bounds()
     metrics = get_screen_metrics()
     sw, sh = metrics["width"], metrics["height"]
     try:
@@ -453,7 +452,7 @@ def find_element_rect_via_uia(name: str) -> Optional[Tuple[int, int, int, int]]:
                 h = int(r.bottom - r.top)
                 if w <= 4 or h <= 4 or w > int(sw * 0.65) or h > int(sh * 0.65):
                     return None
-                if r.left < 0 or r.top < 0 or r.right > sw or r.bottom > sh:
+                if r.left < vx or r.top < vy or r.right > vx + vw or r.bottom > vy + vh:
                     return None
                 return int(r.left), int(r.top), w, h
             except Exception:
@@ -763,6 +762,28 @@ def _get_hwnd_class(hwnd: int) -> str:
     return ""
 
 
+_NOVA_EXACT_TITLES = frozenset({
+    "nova",
+    "glass nova",
+    "nova quick-ask",
+    "welcome to nova — quick setup",
+    "nova — personal ai",
+})
+
+
+def _is_nova_own_window(hwnd: int, title_lower: str = "") -> bool:
+    """Return True only for Nova's own process windows (never user windows like VS Code on Nova_Upgrade or GitHub Nova tabs)."""
+    try:
+        if hwnd and _hwnd_pid(hwnd) in _own_pids():
+            return True
+    except Exception:
+        pass
+    tl = (title_lower or (_get_hwnd_title(hwnd) if hwnd else "")).lower().strip()
+    if not tl:
+        return False
+    return tl in _NOVA_EXACT_TITLES or tl.startswith(("nova — ", "glass nova — "))
+
+
 def _browser_windows() -> List[int]:
     out = []
     try:
@@ -773,7 +794,7 @@ def _browser_windows() -> List[int]:
                 any(b in title_l for b in _BROWSER_WINDOW_HINTS)
                 or "new tab" in title_l
                 or cls_l in ("chrome_widgetwin_1", "mozillawindowclass")
-            ) and "nova" not in title_l:
+            ) and not _is_nova_own_window(h, title_l):
                 out.append(h)
     except Exception:
         pass
@@ -1474,8 +1495,7 @@ def _focus_top_target_if_nova_focused(prefer_browser: bool = False) -> int:
         fg_title = _get_hwnd_title(fg).lower()
         is_nova_or_shell = (
             not fg
-            or _hwnd_pid(fg) in _own_pids()
-            or "nova" in fg_title
+            or _is_nova_own_window(fg, fg_title)
             or fg_cls in ("Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd")
         )
         if prefer_browser:

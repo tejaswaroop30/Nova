@@ -287,6 +287,8 @@ class PetWidget(QWidget):
     def set_assistant_state(self, state):
         """Connect NOVA's normal states to appropriate pet animations."""
         state = str(state).strip().lower()
+        if state in {"executing", "waiting_approval", "paused", "error"}:
+            state = "thinking"
         new = state if state in {"idle", "listening", "thinking", "speaking"} else "idle"
         old = self.assistant_state
         self.assistant_state = new

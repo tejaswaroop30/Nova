@@ -398,7 +398,14 @@ class PermissionDialog(QDialog):
 class WalkthroughHighlightOverlay(QWidget):
     """Non-interactive translucent screen overlay that highlights a UIAutomation target rectangle during a walkthrough."""
     def __init__(self):
-        super().__init__(None, Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
+        super().__init__(
+            None,
+            Qt.Tool
+            | Qt.FramelessWindowHint
+            | Qt.WindowStaysOnTopHint
+            | Qt.WindowDoesNotAcceptFocus
+            | Qt.WindowTransparentForInput,
+        )
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
@@ -406,6 +413,21 @@ class WalkthroughHighlightOverlay(QWidget):
         self.target_label = ""
         self._phase = 0.0
         self._timer = QTimer(self, interval=40, timeout=self._tick)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        try:
+            import ctypes
+            hwnd = int(self.winId())
+            if hwnd:
+                user32 = ctypes.windll.user32
+                ex_style = int(user32.GetWindowLongW(hwnd, -20))
+                # WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE
+                user32.SetWindowLongW(hwnd, -20, ex_style | 0x00080000 | 0x00000020 | 0x08000000)
+                # WDA_EXCLUDEFROMCAPTURE = 0x11 (prevents highlight box from contaminating screenshots)
+                user32.SetWindowDisplayAffinity(hwnd, 0x00000011)
+        except Exception:
+            pass
 
     def show_target(self, rect_tuple, label: str = ""):
         if not rect_tuple or len(rect_tuple) < 4:
@@ -415,9 +437,22 @@ class WalkthroughHighlightOverlay(QWidget):
         if w <= 4 or h <= 4:
             self.hide_target()
             return
+        # Convert physical UIA pixels to Qt logical pixels for 125%/150%/200% Windows DPI scaling
+        dpr = max(1.0, float(self.devicePixelRatioF() or 1.0))
+        try:
+            from PySide6.QtGui import QGuiApplication
+            scr = QGuiApplication.screenAt(QPoint(int(round(x / dpr)), int(round(y / dpr))))
+            if scr is not None:
+                dpr = max(1.0, float(scr.devicePixelRatio() or dpr))
+        except Exception:
+            pass
+        lx = int(round(x / dpr))
+        ly = int(round(y / dpr))
+        lw = max(8, int(round(w / dpr)))
+        lh = max(8, int(round(h / dpr)))
         pad = 24
-        self.setGeometry(x - pad, y - pad, w + pad * 2, h + pad * 2)
-        self.target_rect = QRectF(pad, pad, w, h)
+        self.setGeometry(lx - pad, ly - pad, lw + pad * 2, lh + pad * 2)
+        self.target_rect = QRectF(pad, pad, lw, lh)
         self.target_label = str(label or "")
         if not self._timer.isActive():
             self._timer.start()

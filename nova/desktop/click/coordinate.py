@@ -45,12 +45,33 @@ def ensure_dpi_awareness() -> None:
         pass
 
 
-def get_screen_metrics(prefer_active_monitor: bool = False) -> Dict[str, Any]:
-    """Return physical primary or active-monitor screen dimensions, origin, and DPI scale factor.
+def get_virtual_screen_bounds() -> Tuple[int, int, int, int]:
+    """Return physical virtual desktop bounds (x, y, width, height) spanning all monitors."""
+    ensure_dpi_awareness()
+    try:
+        user32 = ctypes.windll.user32
+        vx = int(user32.GetSystemMetrics(76))   # SM_XVIRTUALSCREEN
+        vy = int(user32.GetSystemMetrics(77))   # SM_YVIRTUALSCREEN
+        vw = int(user32.GetSystemMetrics(78))   # SM_CXVIRTUALSCREEN
+        vh = int(user32.GetSystemMetrics(79))   # SM_CYVIRTUALSCREEN
+        if vw > 0 and vh > 0:
+            return vx, vy, vw, vh
+        pw = int(user32.GetSystemMetrics(0))
+        ph = int(user32.GetSystemMetrics(1))
+        if pw > 0 and ph > 0:
+            return 0, 0, pw, ph
+    except Exception:
+        pass
+    return 0, 0, 1920, 1080
+
+
+def get_screen_metrics(prefer_active_monitor: bool = False, target_hwnd: int = 0) -> Dict[str, Any]:
+    """Return physical primary or active/target-monitor screen dimensions, origin, and DPI scale factor.
 
     Args:
         prefer_active_monitor: If True, use the monitor containing the foreground window
             or cursor position; otherwise use the primary monitor.
+        target_hwnd: Optional target window handle; when non-zero, selects its monitor.
 
     Returns:
         Dict with keys: width, height, origin_x, origin_y, dpi_scale
@@ -65,7 +86,7 @@ def get_screen_metrics(prefer_active_monitor: bool = False) -> Dict[str, Any]:
         ph = int(user32.GetSystemMetrics(1))
         if pw > 0 and ph > 0:
             w, h = pw, ph
-        if prefer_active_monitor:
+        if prefer_active_monitor or target_hwnd:
             try:
                 class MONITORINFO(ctypes.Structure):
                     _fields_ = [
@@ -74,7 +95,15 @@ def get_screen_metrics(prefer_active_monitor: bool = False) -> Dict[str, Any]:
                         ("rcWork", wintypes.RECT),
                         ("dwFlags", wintypes.DWORD),
                     ]
-                hwnd = user32.GetForegroundWindow()
+                if not hasattr(user32.GetForegroundWindow, "_mock_name"):
+                    user32.GetForegroundWindow.restype = wintypes.HWND
+                    user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+                    user32.MonitorFromWindow.restype = wintypes.HMONITOR
+                    user32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
+                    user32.MonitorFromPoint.restype = wintypes.HMONITOR
+                    user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.c_void_p]
+                    user32.GetMonitorInfoW.restype = wintypes.BOOL
+                hwnd = int(target_hwnd) if target_hwnd else user32.GetForegroundWindow()
                 # MONITOR_DEFAULTTONEAREST = 2
                 hmon = user32.MonitorFromWindow(hwnd, 2) if hwnd else 0
                 if not hmon:

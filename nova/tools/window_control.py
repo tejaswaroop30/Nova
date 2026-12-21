@@ -130,7 +130,8 @@ def _close_windows_by_title(app_query: str) -> int:
             buf = ctypes.create_unicode_buffer(256)
             if user32.GetWindowTextW(hwnd, buf, 256) > 0:
                 title = buf.value.lower().strip()
-                if title and q in title and "nova" not in title:
+                from desktop_agent import _is_nova_own_window
+                if title and q in title and not _is_nova_own_window(hwnd, title):
                     user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
                     closed += 1
             return True
@@ -146,8 +147,9 @@ def _count_matching_windows(app_query: str) -> int:
     if not q:
         return 0
     count = 0
+    from desktop_agent import _is_nova_own_window
     for _h, (title, _cls, _pid) in _snapshot_visible_windows().items():
-        if title and q in title and "nova" not in title:
+        if title and q in title and not _is_nova_own_window(_h, title):
             count += 1
     return count
 
@@ -349,8 +351,9 @@ def window_control(action: str, target: str = ""):
                 keywords = alias_map.get(t_clean, (t_clean,))
                 want_explorer = t_clean in _FILE_EXPLORER_NAMES
                 wins = _snapshot_visible_windows()
+                from desktop_agent import _is_nova_own_window
                 for cand_hwnd, (w_title, w_cls, _w_pid) in wins.items():
-                    if "nova" in w_title and "notepad" not in w_title and "nova" not in t_clean:
+                    if _is_nova_own_window(cand_hwnd, w_title) and "nova" not in t_clean:
                         continue
                     if (want_explorer and w_cls in ("cabinetwclass", "explorewclass")) or any(k in w_title for k in keywords):
                         if user32.IsIconic(cand_hwnd):

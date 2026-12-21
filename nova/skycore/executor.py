@@ -60,6 +60,7 @@ _PATTERN_INTERFACE_NAMES: Dict[str, str] = {
     "TogglePattern": "IUIAutomationTogglePattern",
     "SelectionItemPattern": "IUIAutomationSelectionItemPattern",
     "ExpandCollapsePattern": "IUIAutomationExpandCollapsePattern",
+    "LegacyIAccessiblePattern": "IUIAutomationLegacyIAccessiblePattern",
 }
 
 
@@ -151,11 +152,30 @@ def _is_uia_element_alive(element: Any) -> Tuple[bool, str]:
 
 def _resolve_interaction_pattern(interaction: str, available_patterns: frozenset[str]) -> Optional[str]:
     clean = str(interaction or "").strip().lower()
+    if clean in ("click", "press", "invoke"):
+        # Allow generic click/press/invoke to activate CheckBoxes, Tabs, RadioButtons, ListItems, ComboBoxes & LegacyIAccessible
+        for pat in (
+            "InvokePattern",
+            "LegacyIAccessiblePattern",
+            "TogglePattern",
+            "SelectionItemPattern",
+            "ExpandCollapsePattern",
+        ):
+            if pat in available_patterns:
+                return pat
+        return None
     if clean in INTERACTION_TO_PATTERN:
         wanted = INTERACTION_TO_PATTERN[clean]
         return wanted if wanted in available_patterns else None
     # Default priority when interaction is unspecified
-    for pat in ("InvokePattern", "TogglePattern", "SelectionItemPattern", "ExpandCollapsePattern", "ValuePattern"):
+    for pat in (
+        "InvokePattern",
+        "LegacyIAccessiblePattern",
+        "TogglePattern",
+        "SelectionItemPattern",
+        "ExpandCollapsePattern",
+        "ValuePattern",
+    ):
         if pat in available_patterns:
             return pat
     return None
@@ -213,8 +233,8 @@ class BackgroundUIAExecutor:
             except Exception:
                 return None
         try:
-            from desktop_agent import _get_uia
-            _uia, mod = _get_uia()
+            from nova.skycore.grounding import _get_cached_uia
+            _uia, mod = _get_cached_uia()
             return mod
         except Exception:
             return None
@@ -400,6 +420,20 @@ class BackgroundUIAExecutor:
                     mode=mode,
                     verification_status=VerificationStatus.UNCERTAIN,
                     message=f"Invoked '{target.name}' via {mode.value}.",
+                    cursor_moved=False,
+                    high_risk_confirmed=high_risk_confirmed,
+                    diagnostics=diag,
+                )
+
+            if pattern_name == "LegacyIAccessiblePattern":
+                pat.DoDefaultAction()
+                diag["needs_invoke_verify"] = True
+                return SkyExecutionResult(
+                    ok=True,
+                    verified=False,
+                    mode=mode,
+                    verification_status=VerificationStatus.UNCERTAIN,
+                    message=f"Activated '{target.name}' via {mode.value} (LegacyIAccessible).",
                     cursor_moved=False,
                     high_risk_confirmed=high_risk_confirmed,
                     diagnostics=diag,
@@ -607,9 +641,17 @@ class BackgroundUIAExecutor:
         if obs is not None and obs.screen_meta.get("bytes") and self._capture_after_fn is not None:
             try:
                 try:
-                    after_meta = self._capture_after_fn(max_dimension=1024, quality=65, prefer_active_monitor=True)
+                    after_meta = self._capture_after_fn(
+                        max_dimension=1024,
+                        quality=65,
+                        prefer_active_monitor=True,
+                        target_hwnd=int(target.hwnd or 0),
+                    )
                 except TypeError:
-                    after_meta = self._capture_after_fn(prefer_active_monitor=True)
+                    try:
+                        after_meta = self._capture_after_fn(max_dimension=1024, quality=65, prefer_active_monitor=True)
+                    except TypeError:
+                        after_meta = self._capture_after_fn(prefer_active_monitor=True)
                 before_title = str(obs.window_title or "")
                 after_title = str(after_meta.get("active_window") or "")
                 if before_title and after_title and before_title != after_title:
@@ -777,8 +819,26 @@ class BackgroundUIAExecutor:
                 high_risk_confirmed=hr_confirmed,
                 abort_event=abort_event,
             )
+            # Fix #3: If background InvokePattern/LegacyIAccessible returned UNCERTAIN on an unfocused window
+            # and foreground fallback is allowed, escalate to FOREGROUND_UIA instead of silently accepting a no-op.
+            _bg_uncertain_unfocused = False
             if (
                 res.ok
+                and not res.verified
+                and res.verification_status == VerificationStatus.UNCERTAIN
+                and allow_foreground_fallback
+                and target.hwnd
+                and res.diagnostics.get("pattern") in ("InvokePattern", "LegacyIAccessiblePattern")
+            ):
+                try:
+                    import ctypes
+                    fg_hwnd = int(ctypes.windll.user32.GetForegroundWindow() or 0)
+                    if fg_hwnd and fg_hwnd != int(target.hwnd):
+                        _bg_uncertain_unfocused = True
+                except Exception:
+                    pass
+            if (
+                (res.ok and not _bg_uncertain_unfocused)
                 or res.aborted
                 or res.diagnostics.get("hung_window")
                 or res.diagnostics.get("timed_out")

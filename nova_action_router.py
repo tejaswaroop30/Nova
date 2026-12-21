@@ -309,7 +309,7 @@ class ApprovedActionBroker:
             elif isinstance(result, dict) and "verified" in result:
                 verified = handler_ok and bool(result.get("verified"))
             else:
-                verified = handler_ok
+                verified = False
             out: dict[str, Any] = {"ok": handler_ok, "verified": verified, "result": result}
             if not handler_ok and isinstance(result, dict):
                 if result.get("error"):

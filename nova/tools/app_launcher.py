@@ -583,8 +583,9 @@ def open_app(app: str, new_window: bool = False):
 
     is_mock = hasattr(subprocess.Popen, "_mock_name") or hasattr(os.startfile, "_mock_name")
     if not new_window and not is_mock and before_wins:
+        from desktop_agent import _is_nova_own_window
         for existing_hwnd, (ex_title, ex_cls, _ex_pid) in before_wins.items():
-            if "nova" in ex_title and "notepad" not in ex_title:
+            if _is_nova_own_window(existing_hwnd, ex_title):
                 continue
             matched = (
                 (cls_hints and any(c in ex_cls for c in cls_hints))

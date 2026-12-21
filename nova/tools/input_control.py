@@ -63,6 +63,7 @@ def hotkey(keys: str):
 
 
 def click_mouse(x: int = None, y: int = None, button: str = "left", clicks: int = 1):
+    global _last_mouse_move_ts
     try:
         import pyautogui
         from screen_agent import ensure_dpi_awareness
@@ -77,6 +78,7 @@ def click_mouse(x: int = None, y: int = None, button: str = "left", clicks: int 
             btn = "left"
         if not _check_perm("mouse_keyboard", f"Click mouse ({btn}, {num_clicks}x) at ({tx}, {ty})"):
             return _err("Mouse and keyboard permission was denied.", permission_denied=True)
+        _last_mouse_move_ts = 0.0
         _physical_click(tx, ty, button=btn, clicks=num_clicks)
         action_word = "Double-clicked" if num_clicks == 2 else f"Clicked ({btn})"
         return _ok(f"{action_word} at ({tx}, {ty}).", x=tx, y=ty, button=btn, clicks=num_clicks)

@@ -30,7 +30,13 @@ UIA_PATTERN_IDS: Dict[str, int] = {
     "ExpandCollapsePattern": 10005,
     "SelectionItemPattern": 10010,
     "TogglePattern": 10015,
+    "LegacyIAccessiblePattern": 10018,
 }
+
+# Standard window-chrome button names excluded from UIA-first content-richness count
+_WINDOW_CHROME_NAMES = frozenset({
+    "minimize", "maximize", "restore", "close", "system", "minimize window", "maximize window", "close window",
+})
 
 # Interactive UIA ControlType IDs -> human-readable labels
 _UIA_CONTROL_TYPES: Dict[int, str] = {
@@ -46,6 +52,8 @@ _UIA_CONTROL_TYPES: Dict[int, str] = {
     50016: "Spinner",
     50019: "TabItem",
     50024: "TreeItem",
+    50025: "Custom",
+    50030: "Document",
     50031: "SplitButton",
     50033: "DataItem",
 }
@@ -213,14 +221,21 @@ class GroundedObservation:
 
     def to_prompt_summary(self, max_items: int = 40) -> str:
         """Compact, secret-redacted target table for multimodal planners."""
+        sw = int((self.screen_meta or {}).get("screen_width") or 0)
+        sh = int((self.screen_meta or {}).get("screen_height") or 0)
+        ox = int((self.screen_meta or {}).get("origin_x") or 0)
+        oy = int((self.screen_meta or {}).get("origin_y") or 0)
+        bounds_str = f" | Screen: {sw}x{sh} (origin={ox},{oy})" if (sw > 0 and sh > 0) else ""
         lines = [
-            f"Observation {self.observation_id} | Window: {_safe_redact(self.window_title)[:100]}",
+            f"Observation {self.observation_id} | Window: {_safe_redact(self.window_title)[:100]}{bounds_str}",
             "Grounded Targets (use marker_id or target_id):",
         ]
         for t in self.targets[:max_items]:
             pats = ",".join(sorted(t.patterns)) if t.patterns else "vision_only"
+            aid = _safe_redact(t.automation_id)[:32] if t.automation_id else ""
+            aid_tag = f" [aid={aid}]" if (aid and aid.lower() != (t.name or "").strip().lower()) else ""
             lines.append(
-                f"  [#{t.marker_id} | {t.target_id}] {t.control_type}: '{_safe_redact(t.name)[:80]}' "
+                f"  [#{t.marker_id} | {t.target_id}] {t.control_type}: '{_safe_redact(t.name)[:80]}'{aid_tag} "
                 f"at {t.center} ({t.source.value}, patterns={pats})"
             )
         return "\n".join(lines)
@@ -305,25 +320,35 @@ class _PersistentUIAWorker:
         ready = threading.Event()
 
         def _loop() -> None:
+            com_inited = False
             if sys.platform == "win32":
                 try:
                     import comtypes
                     comtypes.CoInitializeEx(0)
+                    com_inited = True
                 except Exception:
                     pass
             ready.set()
-            while True:
-                item = q.get()
-                if item is None:
-                    break
-                fn, done_evt, box = item
-                try:
-                    box["val"] = fn()
-                    box["ok"] = True
-                except Exception as exc:
-                    box["err"] = f"error:{type(exc).__name__}: {exc}"
-                finally:
-                    done_evt.set()
+            try:
+                while True:
+                    item = q.get()
+                    if item is None:
+                        break
+                    fn, done_evt, box = item
+                    try:
+                        box["val"] = fn()
+                        box["ok"] = True
+                    except Exception as exc:
+                        box["err"] = f"error:{type(exc).__name__}: {exc}"
+                    finally:
+                        done_evt.set()
+            finally:
+                if com_inited and sys.platform == "win32":
+                    try:
+                        import comtypes
+                        comtypes.CoUninitialize()
+                    except Exception:
+                        pass
 
         t = threading.Thread(target=_loop, name="nova-skycore-uia-mta", daemon=True)
         t.start()
@@ -553,8 +578,22 @@ def annotate_set_of_mark(
         return image_bytes
 
 
+_UIA_TLS = threading.local()
+
+
+def _get_cached_uia():
+    """Return a thread-local cached (uia_client, uia_mod) pair on the persistent MTA worker."""
+    cached = getattr(_UIA_TLS, "pair", None)
+    if cached is not None:
+        return cached
+    from desktop_agent import _get_uia
+    pair = _get_uia()
+    _UIA_TLS.pair = pair
+    return pair
+
+
 def _probe_uia_patterns(element: Any) -> FrozenSet[str]:
-    """Detect which of the 5 supported background UIA patterns are available on an element."""
+    """Detect which supported background UIA patterns are available on an element."""
     found = set()
     for pat_name, pat_id in UIA_PATTERN_IDS.items():
         try:
@@ -566,11 +605,96 @@ def _probe_uia_patterns(element: Any) -> FrozenSet[str]:
     return frozenset(found)
 
 
+def _discover_via_cache_request(
+    uia: Any,
+    root: Any,
+    hwnd: int,
+    sw: int,
+    sh: int,
+    ox: int,
+    oy: int,
+    max_targets: int,
+    deadline: float,
+    abort_event: Optional[threading.Event],
+) -> Optional[List[Dict[str, Any]]]:
+    """Fast single-IPC UIA discovery using CreateCacheRequest + FindAllBuildCache (reaches deep Chrome/Electron DOM)."""
+    try:
+        conds = [uia.CreatePropertyCondition(30003, cid) for cid in _UIA_CONTROL_TYPES]  # UIA_ControlTypePropertyId
+        if not conds:
+            return None
+        or_cond = uia.CreateOrConditionFromArray(conds)
+        cache_req = uia.CreateCacheRequest()
+        for prop_id in (30003, 30005, 30011, 30001, 30022, 30010):  # ControlType, Name, AutomationId, BoundingRect, IsOffscreen, IsEnabled
+            cache_req.AddProperty(prop_id)
+        arr = root.FindAllBuildCache(4, or_cond, cache_req)  # TreeScope_Descendants = 4
+        if arr is None:
+            return None
+        count = int(arr.Length)
+    except Exception:
+        return None
+
+    discovered: List[Dict[str, Any]] = []
+    for i in range(min(count, 600)):
+        if len(discovered) >= max_targets or time.monotonic() >= deadline:
+            break
+        if abort_event is not None and abort_event.is_set():
+            break
+        try:
+            node = arr.GetElement(i)
+            ctype = int(getattr(node, "CachedControlType", 0) or 0)
+            if ctype not in _UIA_CONTROL_TYPES:
+                continue
+            if getattr(node, "CachedIsOffscreen", False) or getattr(node, "CachedIsEnabled", True) is False:
+                continue
+            r = node.CachedBoundingRectangle
+            rect = BoundingRect(int(r.left), int(r.top), int(r.right), int(r.bottom))
+            if not (
+                rect.is_valid(min_size=4)
+                and rect.width <= sw * 0.85
+                and rect.height <= sh * 0.85
+                and rect.right > ox
+                and rect.bottom > oy
+                and rect.left < ox + sw
+                and rect.top < oy + sh
+            ):
+                continue
+            name = str(getattr(node, "CachedName", "") or "").strip()
+            auto_id = str(getattr(node, "CachedAutomationId", "") or "").strip()
+            # Skip unnamed container Custom/Document nodes unless they expose a real pattern
+            if ctype in (50025, 50030) and not name and not auto_id:
+                continue
+            patterns = _probe_uia_patterns(node)
+            if ctype in (50025, 50030) and not patterns:
+                continue
+            if name or auto_id or patterns:
+                rt_id = None
+                try:
+                    raw_rt = node.GetRuntimeId()
+                    if raw_rt:
+                        rt_id = tuple(int(x) for x in raw_rt)
+                except Exception:
+                    rt_id = None
+                discovered.append({
+                    "name": name or auto_id or _UIA_CONTROL_TYPES[ctype],
+                    "control_type": _UIA_CONTROL_TYPES[ctype],
+                    "rect": rect,
+                    "hwnd": int(hwnd),
+                    "uia_runtime_id": rt_id,
+                    "automation_id": auto_id,
+                    "patterns": patterns,
+                    "uia_element": node,
+                    "confidence": 1.0,
+                })
+        except Exception:
+            continue
+    return discovered
+
+
 def _default_discover_uia_targets(
     hwnd: int,
     screen_meta: Dict[str, Any],
     max_targets: int = 40,
-    budget_s: float = 0.45,
+    budget_s: float = 0.65,
     abort_event: Optional[threading.Event] = None,
 ) -> List[Dict[str, Any]]:
     """Inspect the target window with Windows UIAutomation within a strict time budget."""
@@ -579,25 +703,33 @@ def _default_discover_uia_targets(
     if abort_event is not None and abort_event.is_set():
         return []
     try:
-        from desktop_agent import _get_uia
-        uia, _m = _get_uia()
+        from collections import deque
+        uia, _m = _get_cached_uia()
         root = uia.ElementFromHandle(hwnd)
         if not root:
             return []
-        walker = uia.ControlViewWalker
         sw = int(screen_meta.get("screen_width") or 1920)
         sh = int(screen_meta.get("screen_height") or 1080)
         ox = int(screen_meta.get("origin_x", 0))
         oy = int(screen_meta.get("origin_y", 0))
         deadline = time.monotonic() + max(0.05, float(budget_s))
 
+        # Fast path: single-IPC FindAllBuildCache (reaches deep Chrome/Electron/WebView2 DOM)
+        cached_hits = _discover_via_cache_request(
+            uia, root, hwnd, sw, sh, ox, oy, max_targets, deadline, abort_event
+        )
+        if cached_hits is not None:
+            return cached_hits
+
+        # Fallback BFS walker with O(1) deque and deeper cap (depth < 14, visited < 1200)
+        walker = uia.ControlViewWalker
         discovered: List[Dict[str, Any]] = []
-        queue = [(root, 0)]
+        queue = deque([(root, 0)])
         visited = 0
-        while queue and len(discovered) < max_targets and visited < 500 and time.monotonic() < deadline:
+        while queue and len(discovered) < max_targets and visited < 1200 and time.monotonic() < deadline:
             if abort_event is not None and abort_event.is_set():
                 break
-            node, depth = queue.pop(0)
+            node, depth = queue.popleft()
             visited += 1
             try:
                 ctype = int(getattr(node, "CurrentControlType", 0) or 0)
@@ -616,7 +748,9 @@ def _default_discover_uia_targets(
                         name = str(getattr(node, "CurrentName", "") or "").strip()
                         auto_id = str(getattr(node, "CurrentAutomationId", "") or "").strip()
                         patterns = _probe_uia_patterns(node)
-                        if name or auto_id or patterns:
+                        if ctype in (50025, 50030) and not patterns:
+                            pass
+                        elif name or auto_id or patterns:
                             rt_id = None
                             try:
                                 raw_rt = node.GetRuntimeId()
@@ -638,11 +772,11 @@ def _default_discover_uia_targets(
             except Exception:
                 pass
 
-            if depth < 7:
+            if depth < 14:
                 try:
                     child = walker.GetFirstChildElement(node)
                     siblings = 0
-                    while child and siblings < 100 and time.monotonic() < deadline:
+                    while child and siblings < 120 and time.monotonic() < deadline:
                         queue.append((child, depth + 1))
                         siblings += 1
                         child = walker.GetNextSiblingElement(child)
@@ -705,18 +839,23 @@ class HybridGroundingEngine:
         prefer_active_monitor: bool = True,
         max_dimension: Optional[int] = None,
         quality: Optional[int] = None,
+        target_hwnd: int = 0,
     ) -> Dict[str, Any]:
         eff_dim = self._vision_max_dimension if max_dimension is None else max(320, int(max_dimension))
         eff_qual = self._vision_jpeg_quality if quality is None else max(40, min(90, int(quality)))
         if self._capture_fn is not None:
-            meta = dict(
-                self._capture_fn(
-                    max_dimension=eff_dim,
-                    quality=eff_qual,
-                    prefer_active_monitor=prefer_active_monitor,
-                )
-                or {}
-            )
+            cap_kwargs: Dict[str, Any] = {
+                "max_dimension": eff_dim,
+                "quality": eff_qual,
+                "prefer_active_monitor": prefer_active_monitor,
+            }
+            if target_hwnd:
+                cap_kwargs["target_hwnd"] = target_hwnd
+            try:
+                meta = dict(self._capture_fn(**cap_kwargs) or {})
+            except TypeError:
+                cap_kwargs.pop("target_hwnd", None)
+                meta = dict(self._capture_fn(**cap_kwargs) or {})
         else:
             from screen_agent import capture_screen_with_metadata
             meta = dict(
@@ -724,6 +863,7 @@ class HybridGroundingEngine:
                     max_dimension=eff_dim,
                     quality=eff_qual,
                     prefer_active_monitor=prefer_active_monitor,
+                    target_hwnd=target_hwnd,
                 )
                 or {}
             )
@@ -770,7 +910,7 @@ class HybridGroundingEngine:
             meta = _lightweight_window_meta(target_hwnd)
         else:
             try:
-                meta = self._capture_screen(prefer_active_monitor=prefer_active_monitor)
+                meta = self._capture_screen(prefer_active_monitor=prefer_active_monitor, target_hwnd=target_hwnd)
             except Exception:
                 meta = {}
             meta = dict(meta or {})
@@ -787,11 +927,13 @@ class HybridGroundingEngine:
                     abort_event=abort_event,
                 )
             else:
+                uia_budget = min(0.85, max(0.25, self._uia_timeout_s * 0.7))
                 ok_uia, val_uia, _err_uia = run_uia_bounded(
                     lambda: _default_discover_uia_targets(
                         target_hwnd,
                         meta,
                         max_targets=max_targets,
+                        budget_s=uia_budget,
                         abort_event=abort_event,
                     ),
                     timeout_s=self._uia_timeout_s,
@@ -800,10 +942,14 @@ class HybridGroundingEngine:
             if ok_uia and val_uia:
                 uia_raw = list(val_uia)
 
-        # Upgrade #3: Automatic vision fallback if UIA-first found too few interactive elements
+        # Upgrade #3: Automatic vision fallback if UIA-first found too few non-chrome content elements
         uia_only_used = False
         if try_uia_only:
-            if len(uia_raw) >= self._min_uia_targets:
+            content_uia_count = sum(
+                1 for item in uia_raw
+                if str(item.get("name") or "").strip().lower() not in _WINDOW_CHROME_NAMES
+            )
+            if content_uia_count >= self._min_uia_targets:
                 uia_only_used = True
                 meta["uia_only"] = True
             else:
@@ -814,7 +960,7 @@ class HybridGroundingEngine:
                     int(meta.get("screen_height", 0)),
                 )
                 try:
-                    cap_meta = self._capture_screen(prefer_active_monitor=prefer_active_monitor)
+                    cap_meta = self._capture_screen(prefer_active_monitor=prefer_active_monitor, target_hwnd=target_hwnd)
                 except Exception:
                     cap_meta = {}
                 meta = dict(cap_meta or meta)

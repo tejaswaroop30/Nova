@@ -545,6 +545,22 @@ class SkyCoreEngine:
                 if not self._transition_if_running(SkyState.PLANNING, message=f"Planning step {step_idx}/{cfg.max_steps}."):
                     return self.snapshot()
                 steering = self._drain_steering()
+                # If steering arrived while we skipped observation for a queued batch, capture a fresh observation now
+                if skip_obs_for_batch and steering and self._grounding_engine is not None and not self._abort_evt.is_set():
+                    try:
+                        g_obs = self._grounding_engine.observe(abort_event=self._abort_evt, prefer_uia_only=False)
+                    except TypeError:
+                        g_obs = self._grounding_engine.observe()
+                    payload = g_obs.to_planner_payload() if hasattr(g_obs, "to_planner_payload") else {}
+                    obs = {
+                        "observation": g_obs,
+                        "observation_id": g_obs.observation_id,
+                        "annotated_image_bytes": getattr(g_obs, "annotated_image_bytes", b""),
+                        "marker_map": payload.get("marker_map", {}),
+                        "targets": payload.get("targets", []),
+                        "prompt_summary": payload.get("prompt_summary", ""),
+                        "planner_payload": payload,
+                    }
                 with self._lock:
                     hist_copy = list(self._history)
                 obs["abort_event"] = self._abort_evt
@@ -580,6 +596,42 @@ class SkyCoreEngine:
                     self._uia_executor is not None
                     and (proposed.target_id is not None or proposed.marker_id is not None)
                 )
+                # Fix #1 & #16: Scale planner click_mouse/move_mouse image-space coords -> physical screen pixels
+                # when a 1024px downscaled screenshot was sent, and populate synthetic_target for takeover detection.
+                if (not use_grounded_uia) and proposed.action in ("click_mouse", "move_mouse"):
+                    _pargs = dict(proposed.arguments or {})
+                    if "x" in _pargs and "y" in _pargs:
+                        try:
+                            from dataclasses import replace as _dc_replace
+                            _px = float(_pargs["x"])
+                            _py = float(_pargs["y"])
+                            _smeta = (obs.get("planner_payload") or {}).get("screen_meta") or {}
+                            _iw = int(_smeta.get("image_width") or 0)
+                            _ih = int(_smeta.get("image_height") or 0)
+                            _sw = int(_smeta.get("screen_width") or 0)
+                            _sh = int(_smeta.get("screen_height") or 0)
+                            _ox = int(_smeta.get("origin_x") or 0)
+                            _oy = int(_smeta.get("origin_y") or 0)
+                            _changed_args = False
+                            if (
+                                _iw > 0 and _ih > 0 and _sw > 0 and _sh > 0
+                                and (_iw != _sw or _ih != _sh or _ox != 0 or _oy != 0)
+                                and (0 <= _px <= _iw and 0 <= _py <= _ih)
+                            ):
+                                from nova.desktop.click.coordinate import image_pixels_to_screen_coords
+                                _mapped_x, _mapped_y = image_pixels_to_screen_coords(_px, _py, _smeta)
+                                _pargs["x"] = _mapped_x
+                                _pargs["y"] = _mapped_y
+                                _changed_args = True
+                            _new_synth = (
+                                proposed.synthetic_target
+                                if proposed.synthetic_target is not None
+                                else (int(round(float(_pargs["x"]))), int(round(float(_pargs["y"]))))
+                            )
+                            if _changed_args or _new_synth != proposed.synthetic_target:
+                                proposed = _dc_replace(proposed, arguments=_pargs, synthetic_target=_new_synth)
+                        except Exception:
+                            pass
                 # H9: Capture local reference under lock (prevents AttributeError if _stop_monitors races)
                 # and suspend takeover detection around any action that may raise a permission/confirm modal.
                 with self._lock:

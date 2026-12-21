@@ -105,8 +105,8 @@ def ensure_dpi_awareness() -> None:
         pass
 
 
-def get_screen_metrics(prefer_active_monitor: bool = False) -> Dict[str, Any]:
-    """Return physical primary or active-monitor screen dimensions, origin, and DPI scale factor."""
+def get_screen_metrics(prefer_active_monitor: bool = False, target_hwnd: int = 0) -> Dict[str, Any]:
+    """Return physical primary or active/target-monitor screen dimensions, origin, and DPI scale factor."""
     ensure_dpi_awareness()
     w, h = 1920, 1080
     ox, oy = 0, 0
@@ -119,7 +119,7 @@ def get_screen_metrics(prefer_active_monitor: bool = False) -> Dict[str, Any]:
         ph = int(user32.GetSystemMetrics(1))
         if pw > 0 and ph > 0:
             w, h = pw, ph
-        if prefer_active_monitor:
+        if prefer_active_monitor or target_hwnd:
             try:
                 class MONITORINFO(ctypes.Structure):
                     _fields_ = [
@@ -128,14 +128,15 @@ def get_screen_metrics(prefer_active_monitor: bool = False) -> Dict[str, Any]:
                         ("rcWork", wintypes.RECT),
                         ("dwFlags", wintypes.DWORD),
                     ]
-                user32.GetForegroundWindow.restype = wintypes.HWND
-                user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
-                user32.MonitorFromWindow.restype = wintypes.HMONITOR
-                user32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
-                user32.MonitorFromPoint.restype = wintypes.HMONITOR
-                user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.c_void_p]
-                user32.GetMonitorInfoW.restype = wintypes.BOOL
-                hwnd = user32.GetForegroundWindow()
+                if not hasattr(user32.GetForegroundWindow, "_mock_name"):
+                    user32.GetForegroundWindow.restype = wintypes.HWND
+                    user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+                    user32.MonitorFromWindow.restype = wintypes.HMONITOR
+                    user32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
+                    user32.MonitorFromPoint.restype = wintypes.HMONITOR
+                    user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.c_void_p]
+                    user32.GetMonitorInfoW.restype = wintypes.BOOL
+                hwnd = int(target_hwnd) if target_hwnd else user32.GetForegroundWindow()
                 # MONITOR_DEFAULTTONEAREST = 2
                 hmon = user32.MonitorFromWindow(hwnd, 2) if hwnd else 0
                 if not hmon:
@@ -247,9 +248,14 @@ def _resize_and_encode_jpeg(img: Image.Image, max_dimension: int, quality: int) 
     return buf.getvalue(), img.width, img.height
 
 
-def capture_screen_with_metadata(max_dimension: int = 1600, quality: int = 80, prefer_active_monitor: bool = True) -> Dict[str, Any]:
-    """Capture the current desktop (or active monitor on multi-monitor setups) and return JPEG bytes plus physical/image coordinate metadata."""
-    metrics = get_screen_metrics(prefer_active_monitor=prefer_active_monitor)
+def capture_screen_with_metadata(
+    max_dimension: int = 1600,
+    quality: int = 80,
+    prefer_active_monitor: bool = True,
+    target_hwnd: int = 0,
+) -> Dict[str, Any]:
+    """Capture the current desktop (or target/active monitor on multi-monitor setups) and return JPEG bytes plus coordinate metadata."""
+    metrics = get_screen_metrics(prefer_active_monitor=prefer_active_monitor, target_hwnd=target_hwnd)
     sw, sh = metrics["width"], metrics["height"]
     ox, oy = metrics["origin_x"], metrics["origin_y"]
     active_window = get_active_window_title()
@@ -376,10 +382,9 @@ def capture_screen_with_metadata(max_dimension: int = 1600, quality: int = 80, p
     except Exception:
         pass
 
-    # Method 2: PIL ImageGrab fallback (primary screen to match coordinate space)
+    # Method 2: PIL ImageGrab fallback (preserve target monitor bbox/origin across multi-monitor setups)
     try:
-        img = ImageGrab.grab(all_screens=False)
-        ox, oy = 0, 0
+        img = ImageGrab.grab(bbox=(ox, oy, ox + sw, oy + sh), all_screens=True)
         sw, sh = img.size
         data, iw, ih = _resize_and_encode_jpeg(img, max_dimension, quality)
         return _pack(data, iw, ih, "imagegrab")

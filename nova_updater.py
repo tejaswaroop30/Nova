@@ -41,8 +41,8 @@ _TRUSTED_REDIRECT_HOSTS = frozenset({
     "objects.githubusercontent.com",
     "release-assets.githubusercontent.com",
 })
-_INSTALLER_NAME_RE = re.compile(r"^GlassNova-Setup-[0-9A-Za-z._-]+\.exe$")
-_SOURCE_ZIP_NAME_RE = re.compile(r"^GlassNova-Windows-Source-Launcher(?:-[0-9A-Za-z._-]+)?\.zip$")
+_INSTALLER_NAME_RE = re.compile(r"^(?:Glass)?Nova-Setup-[0-9A-Za-z._-]+\.exe$")
+_SOURCE_ZIP_NAME_RE = re.compile(r"^(?:Glass)?Nova-Windows-Source-Launcher(?:-[0-9A-Za-z._-]+)?\.zip$")
 _PROTECTED_TOP_ENTRIES = frozenset({".env", ".venv", ".git", "dist", "build", "__pycache__"})
 _SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 _BODY_SHA256_RE = re.compile(r"SHA-?256\s*[:=]\s*`?([0-9a-fA-F]{64})`?", re.IGNORECASE)

@@ -35,6 +35,13 @@ class WorkflowPlayer:
                 return {"ok": False, "error": f"Disallowed workflow action '{step.action}'.", "failed_at": index, "results": results}
             if _contains_sensitive_data(step.arguments, step.description):
                 return {"ok": False, "error": "Workflow step appears to contain sensitive data.", "failed_at": index, "results": results}
+            from nova.tools.validation import validate_proposed_action
+            val_args = dict(step.arguments)
+            if step.action == "open_app" and "app" not in val_args and "app_name" in val_args:
+                val_args["app"] = val_args.pop("app_name")
+            ok_val, val_reason = validate_proposed_action({"action": step.action, "arguments": val_args})
+            if not ok_val:
+                return {"ok": False, "error": f"Workflow step rejected by action schema: {val_reason}", "failed_at": index, "results": results}
             if not self.confirm_step(index, step):
                 return {"ok": False, "denied": True, "stopped_at": index, "results": results}
             if self._cancelled.is_set():

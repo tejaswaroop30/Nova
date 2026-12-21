@@ -204,21 +204,29 @@ class SkyCoreAnnotationOverlay(QWidget):
             )
 
     def _to_local_rect(self, raw_rect: Dict[str, Any]) -> QRect:
-        """Convert physical screen coordinates to overlay widget logical coordinates (mixed-DPI safe)."""
+        """Convert physical screen coordinates to overlay widget logical coordinates (mixed-DPI multi-monitor safe)."""
         phys_left = int(raw_rect.get("left", 0))
         phys_top = int(raw_rect.get("top", 0))
         phys_right = int(raw_rect.get("right", phys_left + 4))
         phys_bottom = int(raw_rect.get("bottom", phys_top + 4))
         dpr = max(1.0, float(self.devicePixelRatioF() or 1.0))
+        geom = self.geometry()
         try:
-            # Prefer the DPI of the screen containing this target if available
+            # Resolve containing monitor's physical origin when available (handles mixed-DPI multi-monitor layouts)
+            mon_ox = int((self._screen_meta or {}).get("origin_x", 0))
+            mon_oy = int((self._screen_meta or {}).get("origin_y", 0))
             guess_pt = QPoint(int(round(phys_left / dpr)), int(round(phys_top / dpr)))
             scr = QGuiApplication.screenAt(guess_pt)
             if scr is not None:
                 dpr = max(1.0, float(scr.devicePixelRatio() or dpr))
+                sgeom = scr.geometry()
+                left = sgeom.x() + int(round((phys_left - mon_ox) / dpr)) - geom.x()
+                top = sgeom.y() + int(round((phys_top - mon_oy) / dpr)) - geom.y()
+                w = max(4, int(round((phys_right - phys_left) / dpr)))
+                h = max(4, int(round((phys_bottom - phys_top) / dpr)))
+                return QRect(left, top, w, h)
         except Exception:
             pass
-        geom = self.geometry()
         left = int(round(phys_left / dpr)) - geom.x()
         top = int(round(phys_top / dpr)) - geom.y()
         right = int(round(phys_right / dpr)) - geom.x()

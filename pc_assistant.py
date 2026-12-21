@@ -112,20 +112,7 @@ def get_live_models() -> list[str]:
             candidates.append(m)
     return candidates
 
-MARK = "@@NOVA@@"
-_EMIT_LOCK = threading.Lock()
-IS_TTY = sys.stdin.isatty() if hasattr(sys.stdin, "isatty") else False
-
-
-def emit(ev_type: str, **kwargs):
-    """Thread-safe structured event prefixed with @@NOVA@@ for ui.py consumption."""
-    line = MARK + json.dumps({"t": ev_type, **kwargs}, ensure_ascii=False, default=str)
-    with _EMIT_LOCK:
-        try:
-            sys.stdout.write(line + "\n")
-            sys.stdout.flush()
-        except Exception:
-            pass
+from nova.ipc.protocol import MARK, _EMIT_LOCK, IS_TTY, emit
 
 
 client = genai.Client(api_key=API_KEY) if API_KEY else None
@@ -900,7 +887,7 @@ def replay_saved_workflow(workflow_id: str) -> dict:
     broker = ApprovedActionBroker(
         approval=lambda _act: True,
         permission_checker=lambda cat, desc: permissions.request_permission(cat, desc),
-        verifier=lambda name, _args, res: bool(isinstance(res, dict) and res.get("ok") and res.get("verified", True)),
+        verifier=lambda name, _args, res: bool(isinstance(res, dict) and res.get("ok") and res.get("verified", False)),
     )
     for act_name in ALLOWLISTED_WORKFLOW_ACTIONS:
         fn = TOOLS.get(act_name)
@@ -2489,7 +2476,7 @@ class LiveManager:
                         )
                     spoken = _stt_res.text
 
-        if _is_likely_noise_transcript(spoken) or spoken.lower() in ("hey", "nova", "hey nova"):
+        if _is_likely_noise_transcript(spoken) or " ".join(spoken.lower().strip(" .,!?;:\"'").split()) in ("hey", "nova", "hey nova"):
             return
 
         emit("user", text=spoken)

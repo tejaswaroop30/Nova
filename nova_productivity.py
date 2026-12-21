@@ -138,7 +138,13 @@ def build_google_calendar_event_url(
     if start_dt is None:
         now = datetime.now()
         start_dt = (now + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
-    if end_dt is None or end_dt <= start_dt:
+    if end_dt is not None:
+        # Normalize naive vs timezone-aware datetimes before comparison
+        s_cmp = start_dt.replace(tzinfo=None) if start_dt.tzinfo else start_dt
+        e_cmp = end_dt.replace(tzinfo=None) if end_dt.tzinfo else end_dt
+        if e_cmp <= s_cmp:
+            end_dt = start_dt + timedelta(hours=1)
+    else:
         end_dt = start_dt + timedelta(hours=1)
     fmt = "%Y%m%dT%H%M%S"
     dates_str = f"{start_dt.strftime(fmt)}/{end_dt.strftime(fmt)}"

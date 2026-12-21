@@ -115,9 +115,14 @@ class GhostWidget(QWidget):
     # =========================================
 
     def set_assistant_state(self, state):
-        """Called by ui.py: idle | listening | thinking | speaking."""
-        if state not in self.STATE_EXPRESSIONS:
+        """Called by ui.py: idle | listening | thinking | speaking | executing | waiting_approval | paused | error."""
+        raw = str(state or "idle").strip().lower()
+        if raw in ("executing", "waiting_approval", "paused", "error"):
+            state = "thinking"
+        elif raw not in self.STATE_EXPRESSIONS:
             state = "idle"
+        else:
+            state = raw
 
         previous = self.assistant_state
         self.assistant_state = state

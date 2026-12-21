@@ -258,19 +258,25 @@ class LocalKnowledgeStore:
         with self._lock:
             self._sync_from_disk_locked()
             total = 0
-            valid_folders = []
+            indexed_folders = []
+            missing_folders = []
             self.state["chunks"] = []
             for f_str in list(self.state["folders"]):
                 p = Path(f_str)
                 if p.is_dir():
-                    valid_folders.append(f_str)
+                    indexed_folders.append(f_str)
                     total += self._index_single_folder_locked(p)
-            self.state["folders"] = valid_folders
+                else:
+                    missing_folders.append(f_str)
+            # Retain configured folders so temporarily unplugged drives are not permanently erased
             if len(self.state["chunks"]) > _MAX_TOTAL_CHUNKS:
                 self.state["chunks"] = self.state["chunks"][-_MAX_TOTAL_CHUNKS:]
                 total = len(self.state["chunks"])
             self._save()
-        return _ok(f"Re-indexed {len(valid_folders)} folder(s) ({total} chunks).", folders=valid_folders, chunks=total)
+        msg = f"Re-indexed {len(indexed_folders)} folder(s) ({total} chunks)."
+        if missing_folders:
+            msg += f" Skipped {len(missing_folders)} temporarily unavailable folder(s)."
+        return _ok(msg, folders=indexed_folders, missing_folders=missing_folders, chunks=total)
 
     def search(self, query: str, top_k: int = 5) -> List[Dict[str, Any]]:
         q_tokens = _tokenize(query)
@@ -545,6 +551,8 @@ def _validate_safe_python_ast(code: str) -> Optional[str]:
         if isinstance(node, ast.Attribute):
             if node.attr.startswith("__") or node.attr in _DANGEROUS_ATTRS or node.attr in ("format", "format_map"):
                 return f"Access to restricted attribute '{node.attr}' is blocked in the safe Python sandbox."
+        if isinstance(node, ast.AsyncFunctionDef):
+            return "'AsyncFunctionDef' is not allowed in the safe Python sandbox."
         if isinstance(node, ast.FunctionDef) and node.name.startswith("__"):
             return f"Defining dunder method '{node.name}' is blocked in the safe Python sandbox."
         if isinstance(node, ast.Name) and (node.id.startswith("__") or node.id.startswith("_safe_")):
@@ -553,6 +561,10 @@ def _validate_safe_python_ast(code: str) -> Optional[str]:
             if node.type is None:
                 return "Bare 'except:' clauses are not allowed in the safe Python sandbox (catch specific Exception types)."
             if isinstance(node.type, ast.Name) and node.type.id == "BaseException":
+                return "Catching BaseException is not allowed in the safe Python sandbox."
+            if isinstance(node.type, ast.Tuple) and any(
+                isinstance(elt, ast.Name) and elt.id == "BaseException" for elt in node.type.elts
+            ):
                 return "Catching BaseException is not allowed in the safe Python sandbox."
     return None
 
@@ -600,8 +612,7 @@ def _sandbox_process_worker(src: str, timeout_seconds: float, out_queue) -> None
     import sys as _sys
     import tracemalloc as _tracemalloc
 
-    # Hard recursion limit to prevent stack exhaustion attacks
-    _sys.setrecursionlimit(50)
+    orig_reclimit = _sys.getrecursionlimit()
 
     out_buf = io.StringIO()
     deadline = time.monotonic() + timeout_seconds
@@ -645,7 +656,12 @@ def _sandbox_process_worker(src: str, timeout_seconds: float, out_queue) -> None
         transformed_tree = _SafeMathTransformer().visit(ast.parse(src, mode="exec"))
         ast.fix_missing_locations(transformed_tree)
         compiled = compile(transformed_tree, "<nova_safe_python>", "exec")
-        exec(compiled, safe_globals)
+        # Apply tight recursion cap strictly around exec() (never around AST parse or multiprocessing pickle)
+        _sys.setrecursionlimit(80)
+        try:
+            exec(compiled, safe_globals)
+        finally:
+            _sys.setrecursionlimit(orig_reclimit)
         cur_mem, _ = _tracemalloc.get_traced_memory()
         if cur_mem > _SANDBOX_MAX_MEMORY_BYTES:
             raise MemoryError("Python sandbox exceeded safe memory limit (16 MB).")

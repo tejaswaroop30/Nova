@@ -289,7 +289,10 @@ def write_text_file(filename: str, text: str):
     if not _check_perm("file_modify", f"Write text file '{filename}'"):
         return _err("File modification permission was denied.", permission_denied=True)
     try:
-        p = WORKSPACE / Path(filename).name
+        clean_name = Path(str(filename or "").strip()).name
+        if not clean_name or clean_name in (".", ".."):
+            return _err("Invalid filename.")
+        p = WORKSPACE / clean_name
         p.write_text(str(text), encoding="utf-8")
         return _ok(f"Wrote {p.name}.", path=str(p))
     except Exception as e:
@@ -300,7 +303,14 @@ def read_text_file(filename: str):
     if not _check_perm("document_access", f"Read text file '{filename}'"):
         return _err("Document access permission was denied.", permission_denied=True)
     try:
-        p = WORKSPACE / Path(filename).name
+        clean_name = Path(str(filename or "").strip()).name
+        if not clean_name or clean_name in (".", ".."):
+            return _err("Invalid filename.")
+        p = WORKSPACE / clean_name
+        if not p.is_file():
+            return _err(f"File '{clean_name}' was not found.")
+        if p.stat().st_size > 2 * 1024 * 1024:
+            return _err(f"File '{clean_name}' exceeds the 2 MB text read limit.")
         return _ok(f"Read {p.name}.", text=p.read_text(encoding="utf-8"))
     except Exception as e:
         return _err(f"Could not read file: {e}")

@@ -57,6 +57,13 @@ class WorkflowRecorder:
             # Block likely secret-bearing fields or values.
             if _contains_sensitive_data(arguments, description):
                 raise ValueError("This step appears to contain sensitive data and was not recorded.")
+            from nova.tools.validation import validate_proposed_action
+            val_args = dict(arguments)
+            if action == "open_app" and "app" not in val_args and "app_name" in val_args:
+                val_args["app"] = val_args.pop("app_name")
+            ok_val, val_reason = validate_proposed_action({"action": action, "arguments": val_args})
+            if not ok_val:
+                raise ValueError(f"Workflow step rejected by action schema: {val_reason}")
             self._steps.append(WorkflowStep(action, dict(arguments), description, time.time()))
 
     def stop(self, name: str) -> Workflow:

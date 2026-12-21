@@ -270,7 +270,10 @@ class CloudyWidget(PetWidget):
         Repeated 'speaking' updates do not restart the animation loop.
         """
         self._preview_talking = False
-        self.assistant_state = state if state in ("idle", "listening", "thinking", "speaking") else "idle"
+        raw = str(state or "idle").strip().lower()
+        if raw in ("executing", "waiting_approval", "paused", "error"):
+            raw = "thinking"
+        self.assistant_state = raw if raw in ("idle", "listening", "thinking", "speaking") else "idle"
 
         if self._dragging_cloudy:
             self.update()

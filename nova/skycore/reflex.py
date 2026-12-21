@@ -101,6 +101,11 @@ _KNOWN_WEB_SHORTCUTS: Dict[str, Tuple[str, str]] = {
     "google slides": ("https://slides.google.com", "Google Slides"),
     "google calendar": ("https://calendar.google.com", "Google Calendar"),
     "google maps": ("https://maps.google.com", "Google Maps"),
+    "google meet": ("https://meet.google.com", "Google Meet"),
+    "google translate": ("https://translate.google.com", "Google Translate"),
+    "google keep": ("https://keep.google.com", "Google Keep"),
+    "google classroom": ("https://classroom.google.com", "Google Classroom"),
+    "google photos": ("https://photos.google.com", "Google Photos"),
     "maps": ("https://maps.google.com", "Google Maps"),
     "reddit": ("https://www.reddit.com", "Reddit"),
     "wikipedia": ("https://www.wikipedia.org", "Wikipedia"),
@@ -289,7 +294,8 @@ def _scan_start_menu_entries(extra_dirs: Optional[Iterable[Path]] = None) -> Tup
                     display = _clean_shortcut_app_name(Path(fname).stem)
                     if not (2 <= len(display) <= 45):
                         continue
-                    if _SHELL_UNSAFE_CHARS_RE.search(display) or "--" in display or " -" in display:
+                    # Block CLI flag tokens (--flag or -x) while allowing title separators like "VS Code - Insiders"
+                    if _SHELL_UNSAFE_CHARS_RE.search(display) or "--" in display or re.search(r"\s-[a-zA-Z]", display):
                         continue
                     key = display.lower()
                     # L1: Reject blocked shells anywhere in multi-word shortcut names (e.g. "Cygwin Terminal")
@@ -668,7 +674,9 @@ def match_skycore_reflex(user_goal: str) -> Optional[SkyAction]:
             return None
 
         # Stage 1c: Reuse Nova's existing deterministic command matcher with strict fullmatch
-        offline_candidate = match_offline_command(clean)
+        offline_candidate = match_offline_command(clean) or (
+            match_offline_command(num_norm) if num_norm != clean else None
+        )
         if isinstance(offline_candidate, dict):
             act_name_tmp = str(offline_candidate.get("action") or "").strip()
             patterns = _EXACT_ACTION_PATTERNS.get(act_name_tmp, ())

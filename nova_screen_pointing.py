@@ -34,6 +34,17 @@ class RegionSelector(QWidget):
         else:
             self.setGeometry(QRect(0, 0, 1920, 1080))
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        try:
+            import ctypes
+            hwnd = int(self.winId())
+            if hwnd:
+                # WDA_EXCLUDEFROMCAPTURE = 0x11 so dark selector tint never leaks into captured crops
+                ctypes.windll.user32.SetWindowDisplayAffinity(hwnd, 0x00000011)
+        except Exception:
+            pass
+
     def paintEvent(self, _event):
         painter = QPainter(self)
         painter.fillRect(self.rect(), QColor(0, 10, 25, 105))
