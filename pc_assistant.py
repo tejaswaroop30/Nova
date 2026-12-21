@@ -1823,8 +1823,10 @@ class LiveManager:
                         sc_k, _sc_g = parse_skycore_trigger(self._live_skycore_buf, skycore_active=False)
                         if sc_k != "none":
                             sc_candidate = self._live_skycore_buf
-                    # M11: On incremental Live chunks, avoid firing truncated 1-word inline 'run' goals mid-sentence
-                    if sc_k != "none" and not (sc_k == "run" and len(str(_sc_g or "").split()) < 2):
+                    # M11 + Flaw #2: On incremental Live chunks, avoid firing truncated inline 'run' goals
+                    # (e.g. "Switch to Ultra Mode and open" -> "and open" before "Notepad" arrives).
+                    _sc_goal_words = [w for w in str(_sc_g or "").strip().split() if w.lower() not in ("and", "then", "to", "please")]
+                    if sc_k != "none" and not (sc_k == "run" and len(_sc_goal_words) < 2):
                         self._live_skycore_buf = ""
                         self._suppress_model_turn_until = time.monotonic() + 4.5
                         self.player.interrupt()
@@ -2578,6 +2580,15 @@ class LiveManager:
 
         if sc_kind == "activate":
             _skycore_mode_state["skycore_active"] = True
+            # Flaw #3: Reset any stale offline voice buffer/partial/Vosk state when entering Ultra Mode
+            self._offline_partial = ""
+            if getattr(self, "_offline_utterance_pcm", None) is not None:
+                self._offline_utterance_pcm.clear()
+            if getattr(self, "_offline_vosk_rec", None) is not None:
+                try:
+                    self._offline_vosk_rec.Reset()
+                except Exception:
+                    pass
             # End Gemini Live audio input stream cleanly so Gemini stops listening/talking during Ultra Mode
             if self.session is not None and self.ready.is_set():
                 try:
@@ -2616,11 +2627,25 @@ class LiveManager:
 
         if sc_kind == "deactivate":
             _skycore_mode_state["skycore_active"] = False
+            # Flaw #4: Clear task completion voice/chat callbacks BEFORE aborting so abort doesn't double-speak
+            _skycore_mode_state["notify_chat"] = False
+            _skycore_mode_state.pop("notify_voice_fn", None)
+            # Flaw #3: Reset offline voice buffers/Vosk state so stale audio never leaks into next session
+            self._offline_partial = ""
+            if getattr(self, "_offline_utterance_pcm", None) is not None:
+                self._offline_utterance_pcm.clear()
+            if getattr(self, "_offline_vosk_rec", None) is not None:
+                try:
+                    self._offline_vosk_rec.Reset()
+                except Exception:
+                    pass
             # Keep Gemini Live muted briefly while SAPI speaks the exit confirmation (prevents double-talking)
             self._suppress_model_turn_until = max(
                 float(getattr(self, "_suppress_model_turn_until", 0.0) or 0.0),
                 time.monotonic() + 2.5,
             )
+            # Flaw #5: Release any pending confirmation/permission modals so exiting Ultra Mode never hangs
+            _release_pending_confirmations_on_abort()
             if skycore_engine.is_active:
                 skycore_engine.abort("Exited SkyCore mode.")
             emit(
@@ -2709,17 +2734,19 @@ class LiveManager:
         while not self.closing:
             text = await self.text_q.get()
             # Deterministic productivity commands (Daily Briefing, Calendar, Gmail) work reliably Online & Offline
-            from nova_productivity import try_handle_productivity_command
-            prod_reply = await asyncio.to_thread(
-                try_handle_productivity_command, text, lambda: task_control(action="list")
-            )
-            if prod_reply is not None:
-                emit("model", text=prod_reply)
-                emit("turn_end", interrupted=False)
-                if self.voice_output:
-                    self._speak_offline_tts(prod_reply.replace("•", ""))
-                self.set_state(self._rest_state())
-                continue
+            # (Flaw #7: Do not intercept SkyCore Ultra Mode desktop tasks mentioning 'calendar'/'email')
+            if not _skycore_mode_state.get("skycore_active"):
+                from nova_productivity import try_handle_productivity_command
+                prod_reply = await asyncio.to_thread(
+                    try_handle_productivity_command, text, lambda: task_control(action="list")
+                )
+                if prod_reply is not None:
+                    emit("model", text=prod_reply)
+                    emit("turn_end", interrupted=False)
+                    if self.voice_output:
+                        self._speak_offline_tts(prod_reply.replace("•", ""))
+                    self.set_state(self._rest_state())
+                    continue
             # Direct chat mode-switch commands ("switch to offline mode", "online mode", "hybrid mode")
             low_mode_cmd = " ".join((text or "").strip().lower().split())
             _mode_switch_map = {

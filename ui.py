@@ -3067,7 +3067,11 @@ class Nova(QMainWindow):
             self._sync_owner_voice_lock_ui()
 
     def toggle_skycore_ultra_mode(self):
-        """One-click toggle between Basic Nova and SkyCore Ultra Mode."""
+        """One-click toggle between Basic Nova and SkyCore Ultra Mode (debounced against double-fire)."""
+        now_t = time.monotonic()
+        if (now_t - float(getattr(self, '_last_ultra_toggle_ts', 0.0) or 0.0)) < 0.35:
+            return
+        self._last_ultra_toggle_ts = now_t
         sc_ev = getattr(self, '_skycore_state', {}) or {}
         st = str(sc_ev.get('state') or 'IDLE').upper()
         is_ultra_on = (

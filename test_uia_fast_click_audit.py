@@ -212,6 +212,34 @@ class TestBatchAUIAAndFastClickFixes(unittest.TestCase):
         url = build_google_calendar_event_url("Meet", start_dt=datetime(2026, 12, 21, 10, 0), end_dt=datetime(2026, 12, 21, 9, 0, tzinfo=timezone.utc))
         self.assertIn("calendar.google.com", url)
 
+    def test_8_ultra_mode_handoff_clears_buffers_notify_callbacks_and_releases_modals(self):
+        """Normal <-> Ultra Mode fixes: deactivate clears voice buffers, notify_voice_fn, and releases pending modals."""
+        import asyncio
+        import pc_assistant as pa
+
+        with patch.object(pa.ducker, "start", return_value=None):
+            mgr = pa.LiveManager(None)
+        mgr._offline_partial = "stale partial"
+        mgr._offline_utterance_pcm = bytearray(b"\x10\x00" * 500)
+        fake_rec = MagicMock()
+        mgr._offline_vosk_rec = fake_rec
+
+        pa._skycore_mode_state["skycore_active"] = True
+        pa._skycore_mode_state["notify_chat"] = True
+        pa._skycore_mode_state["notify_voice_fn"] = lambda _t: None
+
+        with patch.object(pa, "emit"), \
+             patch.object(pa, "_release_pending_confirmations_on_abort") as mock_release:
+            handled = asyncio.run(mgr._handle_skycore_utterance_async("Exit Ultra Mode", source="ui_toggle", from_voice=False))
+            self.assertTrue(handled)
+            self.assertFalse(pa._skycore_mode_state["skycore_active"])
+            self.assertFalse(pa._skycore_mode_state["notify_chat"])
+            self.assertNotIn("notify_voice_fn", pa._skycore_mode_state)
+            self.assertEqual(mgr._offline_partial, "")
+            self.assertEqual(len(mgr._offline_utterance_pcm), 0)
+            fake_rec.Reset.assert_called_once()
+            mock_release.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
