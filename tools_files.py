@@ -1,4 +1,4 @@
-"""tools_files.py - File, folder, calculator, and Windows-native clipboard tools for Glass Nova."""
+"""tools_files.py - File, folder, calculator, and Windows-native clipboard tools for Nova."""
 import ast
 import ctypes
 import operator
@@ -131,13 +131,13 @@ def _is_protected_path(p: Path) -> str:
         protected_roots.add(exe_dir_low)
         protected_roots.add(meipass_low)
         if low == exe_dir_low or low.startswith(exe_dir_low + "\\"):
-            return f"Refusing operation inside Glass Nova installation directory '{resolved}'."
+            return f"Refusing operation inside Nova installation directory '{resolved}'."
 
     state_dir_low = str((Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming")) / "PC_Complete_Assistant").resolve()).lower().rstrip("\\/")
     if low == state_dir_low or low.startswith(state_dir_low + "\\"):
-        return f"Refusing operation inside Glass Nova private state directory '{resolved}'."
+        return f"Refusing operation inside Nova private state directory '{resolved}'."
     if low == app_root_low or low.startswith(app_root_low + "\\"):
-        return f"Refusing operation inside Glass Nova application directory '{resolved}'."
+        return f"Refusing operation inside Nova application directory '{resolved}'."
     if low in protected_roots:
         return f"Refusing operation on protected root directory '{resolved}'."
 

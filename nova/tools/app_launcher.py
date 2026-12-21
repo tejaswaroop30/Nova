@@ -1,4 +1,4 @@
-"""Safe application, file, and folder launching tools for Glass Nova."""
+"""Safe application, file, and folder launching tools for Nova."""
 from __future__ import annotations
 
 import os

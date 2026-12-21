@@ -1,12 +1,12 @@
 """
-Glass Nova — Hand Gesture Mouse Controller (Windows 10/11)
+Nova — Hand Gesture Mouse Controller (Windows 10/11)
 
 Upgraded from hand_control_v3.py with:
 - Multi-backend webcam auto-detection (DirectShow, MSMF, Any) + frame validation
 - Resilient chunked/resumable download for hand_landmarker.task
 - Anti-drift knuckle-stabilized cursor tracking (pinching thumb + index no longer pulls cursor off target)
 - Forgiving pointing & fist clutch detection so the cursor never freezes mid-movement
-- Thread-safe HandGestureManager for seamless voice & UI control inside Glass Nova
+- Thread-safe HandGestureManager for seamless voice & UI control inside Nova
 - Built-in OpenCV fallback hand tracker if MediaPipe is unavailable
 """
 
@@ -771,7 +771,7 @@ class GestureMouse:
 
 
 # =====================================================================
-#  CAMERA & THREADED RUNTIME FOR GLASS NOVA
+#  CAMERA & THREADED RUNTIME FOR NOVA
 # =====================================================================
 def _open_working_camera(preferred_index: int = CAMERA_INDEX):
     """Try multiple camera backends and indices, verifying a real frame is returned."""
@@ -816,7 +816,7 @@ def _open_working_camera(preferred_index: int = CAMERA_INDEX):
 class HandGestureManager:
     """Thread-safe controller for starting, pausing, resuming, and stopping Hand Gesture Mouse Control."""
 
-    WINDOW_NAME = "Glass Nova - Hand Gesture Mouse"
+    WINDOW_NAME = "Nova - Hand Gesture Mouse"
 
     def __init__(self, on_state_change=None):
         self._lock = threading.Lock()

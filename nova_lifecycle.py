@@ -1,9 +1,9 @@
-"""nova_lifecycle.py - Centralized startup/shutdown lifecycle manager and single-instance guard for Glass Nova.
+"""nova_lifecycle.py - Centralized startup/shutdown lifecycle manager and single-instance guard for Nova.
 
 Provides:
 - LifecycleManager: ordered, idempotent startup and reverse-order fail-safe shutdown
   with duplicate-init protection and per-component error isolation.
-- SingleInstanceGuard: prevents duplicate Glass Nova instances using Qt QLocalServer/QLocalSocket
+- SingleInstanceGuard: prevents duplicate Nova instances using Qt QLocalServer/QLocalSocket
   (with a pure-Python lockfile fallback when running headless/non-Qt), signaling the existing
   instance to focus its window instead of spawning duplicate mic/wake-word/backend processes.
 """
@@ -161,7 +161,7 @@ class LifecycleManager:
 
 
 class SingleInstanceGuard:
-    """Prevents duplicate Glass Nova GUI instances and forwards focus requests to the running instance."""
+    """Prevents duplicate Nova GUI instances and forwards focus requests to the running instance."""
 
     def __init__(self, app_id: str = "GlassNova_SingleInstance_v1", lock_dir: Optional[Path] = None):
         self.app_id = app_id
@@ -180,7 +180,7 @@ class SingleInstanceGuard:
             return self._acquired
 
     def acquire(self, on_focus_requested: Optional[Callable[[], None]] = None, use_qt_ipc: bool = True) -> bool:
-        """Attempt to become the primary Glass Nova instance.
+        """Attempt to become the primary Nova instance.
         Returns True if acquired, False if another live instance is already running."""
         with self._lock:
             return self._acquire_locked(on_focus_requested=on_focus_requested, use_qt_ipc=use_qt_ipc)

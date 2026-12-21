@@ -1,4 +1,4 @@
-"""Automated tests for Glass Nova's Daily Productivity Pack
+"""Automated tests for Nova's Daily Productivity Pack
 (#11 Smart Daily Briefing, #14 Meeting/Class Notes, Gmail & Google Calendar).
 """
 

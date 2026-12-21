@@ -1,4 +1,4 @@
-"""Automated tests for Glass Nova's Smart Clipboard AI (Ctrl + Shift + C)."""
+"""Automated tests for Nova's Smart Clipboard AI (Ctrl + Shift + C)."""
 
 from __future__ import annotations
 
@@ -38,9 +38,9 @@ class ClipboardAiHelperTests(unittest.TestCase):
         self.assertIn("[REDACTED_SECRET]", prep.text)
 
         # Preset action prompt
-        disp, backend = build_clipboard_prompt("summarize", "Glass Nova is a Windows AI assistant.")
+        disp, backend = build_clipboard_prompt("summarize", "Nova is a Windows AI assistant.")
         self.assertIn("Summarize", disp)
-        self.assertIn("Glass Nova is a Windows AI assistant.", backend)
+        self.assertIn("Nova is a Windows AI assistant.", backend)
 
         # Custom instruction prompt
         disp_c, backend_c = build_clipboard_prompt("custom", "Hello friend", "Translate to French")

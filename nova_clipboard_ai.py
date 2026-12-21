@@ -1,4 +1,4 @@
-r"""Smart Clipboard AI helper for Glass Nova (Alt + Shift + C).
+r"""Smart Clipboard AI helper for Nova (Alt + Shift + C).
 
 Reads user-copied text or screenshots strictly on explicit user trigger (never background polling),
 redacts accidental API keys/tokens, and builds clean 1-click prompts for

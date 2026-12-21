@@ -1,4 +1,4 @@
-"""Windows system volume, brightness, health status, and screenshot tools for Glass Nova."""
+"""Windows system volume, brightness, health status, and screenshot tools for Nova."""
 from __future__ import annotations
 
 import io

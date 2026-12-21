@@ -1,4 +1,4 @@
-"""ui_theme.py - Glass Nova stylesheet, custom glass/orb widgets, Windows backdrop, tray icon, and startup helpers."""
+"""ui_theme.py - Nova stylesheet, custom glass/orb widgets, Windows backdrop, tray icon, and startup helpers."""
 import math
 import sys
 import winreg
@@ -381,7 +381,7 @@ class ToggleSwitch(QWidget):
 
 
 class GlassRoot(QWidget):
-    """Controlled glass root backdrop supporting all 6 curated Glass Nova themes."""
+    """Controlled glass root backdrop supporting all 6 curated Nova themes."""
     inset, radius, tint, theme_key = 14, 26, 224, "cyan"
 
     def set_theme(self, theme_key: str):

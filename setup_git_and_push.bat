@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableDelayedExpansion
-title Glass Nova — Git & GitHub Setup
+title Nova — Git & GitHub Setup
 cd /d "%~dp0"
 
 echo ========================================================
-echo   Glass Nova — Local Git Init ^& GitHub Push Helper
+echo   Nova — Local Git Init ^& GitHub Push Helper
 echo ========================================================
 echo.
 
@@ -47,7 +47,7 @@ git status -s
 
 git diff --cached --quiet
 if %ERRORLEVEL% NEQ 0 (
-    git commit -m "Initial commit: Glass Nova with verified desktop actions, mic HUD, and NUS feature pack"
+    git commit -m "Initial commit: Nova with verified desktop actions, mic HUD, and NUS feature pack"
     echo Created commit on branch main.
 ) else (
     echo Working tree is already committed.
@@ -98,7 +98,7 @@ if not "!REMOTE_URL!"=="" (
         exit /b 1
     )
     echo.
-    echo Successfully pushed Glass Nova to !REMOTE_URL! !
+    echo Successfully pushed Nova to !REMOTE_URL! !
 ) else (
     echo.
     echo Local Git repository is initialized and committed on branch 'main'.

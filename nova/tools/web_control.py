@@ -1,4 +1,4 @@
-"""Verified web URL, Google search, and YouTube playback tools for Glass Nova."""
+"""Verified web URL, Google search, and YouTube playback tools for Nova."""
 from __future__ import annotations
 
 import re

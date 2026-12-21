@@ -1,4 +1,4 @@
-"""Batch 1 (Critical C1-C10) reproduction & regression tests for Glass Nova + Nova SkyCore."""
+"""Batch 1 (Critical C1-C10) reproduction & regression tests for Nova + Nova SkyCore."""
 from __future__ import annotations
 
 import asyncio

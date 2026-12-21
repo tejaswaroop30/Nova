@@ -1,4 +1,4 @@
-"""Screen understanding agent for Glass Nova.
+"""Screen understanding agent for Nova.
 
 Captures and analyzes the Windows screen or active window using Gemini vision,
 providing UI element identification, error diagnostics, and content explanation.

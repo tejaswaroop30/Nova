@@ -1,4 +1,4 @@
-"""test_offline_capability.py - Unit & integration tests for Glass Nova Maximum Offline Capability.
+"""test_offline_capability.py - Unit & integration tests for Nova Maximum Offline Capability.
 
 Tests:
 1. OfflineCapabilityManager hardware/VRAM profile, warnings, and summary formatting.
@@ -176,7 +176,7 @@ class TestLocalKnowledgeAndSafeTools(unittest.TestCase):
             docs_dir = td_path / "notes"
             docs_dir.mkdir()
             (docs_dir / "architecture.md").write_text(
-                "Glass Nova uses ApprovedActionBroker for fail-closed permissions and Ollama for offline AI.",
+                "Nova uses ApprovedActionBroker for fail-closed permissions and Ollama for offline AI.",
                 encoding="utf-8",
             )
             # Secret file and .venv directory must NEVER be indexed

@@ -1,4 +1,4 @@
-"""build_exe.py - One-click PyInstaller packager & portable ZIP builder for Glass Nova.
+"""build_exe.py - One-click PyInstaller packager & portable ZIP builder for Nova.
 
 Usage:
     python build_exe.py          # Builds dist/GlassNova/GlassNova.exe + dist/GlassNova-Windows-Portable.zip
@@ -216,7 +216,7 @@ def build(check_only: bool = False, make_zip: bool = True) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Glass Nova standalone Windows bundle.")
+    parser = argparse.ArgumentParser(description="Build Nova standalone Windows bundle.")
     parser.add_argument("--check", action="store_true", help="Validate build inputs without running PyInstaller.")
     parser.add_argument("--no-zip", action="store_true", help="Skip creating the portable ZIP archive.")
     args = parser.parse_args()

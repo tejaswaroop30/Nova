@@ -1,4 +1,4 @@
-; Glass Nova — Production Windows Installer Script (Inno Setup 6)
+; Nova — Production Windows Installer Script (Inno Setup 6)
 ; Compiles dist/GlassNova/* (built via build_exe.py) into dist/installer/GlassNova-Setup-<version>.exe
 ;
 ; Guarantees:
@@ -11,8 +11,8 @@
   #define MyAppVersion "2.0.0-beta"
 #endif
 
-#define MyAppName "Glass Nova"
-#define MyAppPublisher "Glass Nova Project"
+#define MyAppName "Nova"
+#define MyAppPublisher "Nova Project"
 #define MyAppURL "https://tejaswaroop30.github.io/Glass-Nova/"
 #define MyAppRepoURL "https://github.com/tejaswaroop30/Glass-Nova"
 #define MyAppExeName "GlassNova.exe"
@@ -83,7 +83,7 @@ begin
     if (not UninstallSilent) and DirExists(UserDataDir) then
     begin
       if MsgBox(
-        'Do you also want to remove your personal Glass Nova data (settings, workflows, tasks, memories, and .env API key) stored in:' + #13#10 +
+        'Do you also want to remove your personal Nova data (settings, workflows, tasks, memories, and .env API key) stored in:' + #13#10 +
         UserDataDir + #13#10#13#10 +
         'Choose No to keep your data for future upgrades or reinstallations.',
         mbConfirmation,

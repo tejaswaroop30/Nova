@@ -1,4 +1,4 @@
-"""Visual mouse and keyboard desktop control agent for Glass Nova.
+"""Visual mouse and keyboard desktop control agent for Nova.
 
 Combines Windows UIAutomation and Gemini vision coordinate estimation to locate
 and interact with buttons, menus, text fields, and applications.

@@ -1,4 +1,4 @@
-"""nova.workflows - Modular workflow management for Glass Nova."""
+"""nova.workflows - Modular workflow management for Nova."""
 from __future__ import annotations
 
 from .core import Workflow, WorkflowStep

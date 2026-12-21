@@ -1,4 +1,4 @@
-name: Glass Nova Windows Upgrade Test
+name: Nova Windows Upgrade Test
 
 on:
   workflow_dispatch:
@@ -65,7 +65,7 @@ jobs:
           }
 
           $workDir = Join-Path $env:RUNNER_TEMP "glass-nova-upgrade-test"
-          $installDir = Join-Path $env:LOCALAPPDATA "Programs\Glass Nova"
+          $installDir = Join-Path $env:LOCALAPPDATA "Programs\Nova"
           $userDataDir = Join-Path $env:APPDATA "PC_Complete_Assistant"
           New-Item -ItemType Directory -Force -Path $workDir | Out-Null
 
@@ -113,7 +113,7 @@ jobs:
               (Join-Path $userDataDir ".env") = "NOVA_CI_DUMMY_KEY=harmless-placeholder-value`n"
               (Join-Path $userDataDir "settings.json") = '{"theme":"glass","ci_dummy":true,"preserve_check":"ok"}'
               (Join-Path $wfDir "dummy_workflow.json") = '{"workflow_id":"ci-dummy-1","name":"CI Dummy Workflow","steps":[]}'
-              (Join-Path $userDataDir "user_notes.txt") = "Glass Nova in-place upgrade preservation canary"
+              (Join-Path $userDataDir "user_notes.txt") = "Nova in-place upgrade preservation canary"
             }
             $beforeHashes = @{}
             foreach ($path in $dummyFiles.Keys) {
@@ -197,7 +197,7 @@ jobs:
           finally {
             # Write readable Markdown summary to GitHub Step Summary
             if ($env:GITHUB_STEP_SUMMARY) {
-              $md = @("### Glass Nova Windows In-Place Upgrade Test (`v$($env:FROM_VERSION)` -> `v$($env:TO_VERSION)`)", "", "| Stage | Status | Details |", "|---|---|---|")
+              $md = @("### Nova Windows In-Place Upgrade Test (`v$($env:FROM_VERSION)` -> `v$($env:TO_VERSION)`)", "", "| Stage | Status | Details |", "|---|---|---|")
               foreach ($r in $results) {
                 $md += "| $($r.Stage) | **$($r.Status)** | $($r.Details) |"
               }

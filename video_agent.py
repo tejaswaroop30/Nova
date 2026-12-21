@@ -1,4 +1,4 @@
-"""Video and lecture understanding agent for Glass Nova.
+"""Video and lecture understanding agent for Nova.
 
 Analyzes playing video frames, lecture slides, whiteboard notes, and timestamps.
 Uses Gemini multimodal vision for conceptual summaries and visual breakdown.

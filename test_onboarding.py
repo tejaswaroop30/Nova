@@ -1,4 +1,4 @@
-"""Automated tests for Glass Nova First-Run Onboarding Wizard."""
+"""Automated tests for Nova First-Run Onboarding Wizard."""
 from __future__ import annotations
 
 import os

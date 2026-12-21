@@ -1,4 +1,4 @@
-"""nova.tools - Tool dispatch, validation, schemas, and modular Windows tools for Glass Nova."""
+"""nova.tools - Tool dispatch, validation, schemas, and modular Windows tools for Nova."""
 from __future__ import annotations
 
 from .app_launcher import list_folder, open_app, open_file, open_folder

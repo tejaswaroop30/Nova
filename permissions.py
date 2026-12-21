@@ -1,4 +1,4 @@
-"""Permission manager for Glass Nova visual desktop agent.
+"""Permission manager for Nova visual desktop agent.
 
 Manages separate permission categories for screen viewing, document access,
 media access, mouse/keyboard control, file operations, and sensitive actions.

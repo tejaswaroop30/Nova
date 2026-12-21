@@ -1,6 +1,6 @@
 """nova.audio.owner_voice_lock - Local neural Owner Voice Lock (ECAPA-TDNN ONNX).
 
-Provides 100% local, CPU-based speaker enrollment and verification for Glass Nova:
+Provides 100% local, CPU-based speaker enrollment and verification for Nova:
 - Uses ONNX Runtime + pretrained WeSpeaker ECAPA-TDNN512-LM (23.7 MB, ~9 ms CPU inference)
 - Pure-NumPy Kaldi-compatible 80-bin log-Mel Fbank feature extraction (no PyTorch/SciPy)
 - Windows DPAPI-encrypted owner voice profile storage via nova_dpapi (never uploaded to cloud)

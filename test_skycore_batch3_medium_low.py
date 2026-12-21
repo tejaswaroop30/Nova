@@ -1,4 +1,4 @@
-"""Batch 3 (Medium M1-M25 & Low L1-L11) regression tests for Glass Nova + Nova SkyCore."""
+"""Batch 3 (Medium M1-M25 & Low L1-L11) regression tests for Nova + Nova SkyCore."""
 from __future__ import annotations
 
 import asyncio

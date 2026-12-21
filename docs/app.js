@@ -1,4 +1,4 @@
-/* Glass Nova — Streamlined 3D Interactions & Code-Verified Explorers */
+/* Nova — Streamlined 3D Interactions & Code-Verified Explorers */
 (function () {
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -426,7 +426,7 @@
     ghost: {
       name: 'Ghost',
       src: 'assets/companion-ghost.png',
-      alt: 'Ghost animated desktop companion for Glass Nova',
+      alt: 'Ghost animated desktop companion for Nova',
       glow: 'rgba(155, 123, 255, 0.26)',
       desc: 'A lightweight floating spirit overlay rendered with smooth transparent hover motion and expressive eye states.'
     },

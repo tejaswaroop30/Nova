@@ -1,4 +1,4 @@
-"""Automated tests for Glass Nova's Global Quick-Ask Spotlight Bar (Alt + Space)."""
+"""Automated tests for Nova's Global Quick-Ask Spotlight Bar (Alt + Space)."""
 
 from __future__ import annotations
 

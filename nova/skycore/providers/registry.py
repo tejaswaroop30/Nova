@@ -174,7 +174,7 @@ def build_default_registry(
     ollama_client: Any = None,
     config: Optional[ProviderConfig] = None,
 ) -> ProviderRegistry:
-    """Create a ProviderRegistry wired to Glass Nova's existing Gemini and Ollama infrastructure."""
+    """Create a ProviderRegistry wired to Nova's existing Gemini and Ollama infrastructure."""
     cfg = config or load_provider_config()
     reg = ProviderRegistry()
 
@@ -213,7 +213,7 @@ def build_default_registry(
                 base_url=cfg.openrouter_base_url,
                 api_key=os.getenv("OPENROUTER_API_KEY", "").strip(),
                 default_model=cfg.preferred_models.get("openrouter") or "openai/gpt-4o-mini",
-                extra_headers={"X-Title": "Glass Nova SkyCore"},
+                extra_headers={"X-Title": "Nova SkyCore"},
             )
         )
     if os.getenv("LMSTUDIO_BASE_URL", "").strip():

@@ -1,4 +1,4 @@
-"""Lightweight automated validation suite for the Glass Nova GitHub Pages website and docs.
+"""Lightweight automated validation suite for the Nova GitHub Pages website and docs.
 
 Uses Python standard library only (runs in <0.1s with zero network calls):
 - HTML structure, landmarks, heading hierarchy, accessibility & responsive CSS rules
@@ -152,7 +152,7 @@ class WebsiteValidationTests(unittest.TestCase):
         self.assertEqual(len(self.parser.json_ld_blocks), 1)
         ld = json.loads(self.parser.json_ld_blocks[0])
         self.assertEqual(ld.get("@type"), "SoftwareApplication")
-        self.assertEqual(ld.get("name"), "Glass Nova")
+        self.assertEqual(ld.get("name"), "Nova")
         self.assertEqual(ld.get("url"), SITE_URL)
         self.assertEqual(ld.get("codeRepository"), REPO_URL)
         self.assertIn("Windows", ld.get("operatingSystem", ""))

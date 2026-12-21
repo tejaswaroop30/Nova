@@ -1,4 +1,4 @@
-"""Comprehensive test suite for Glass Nova Updates 1 & 2:
+"""Comprehensive test suite for Nova Updates 1 & 2:
 1. Permissions Management
 2. Wake Word Listener
 3. Screen, Document & Desktop Agents

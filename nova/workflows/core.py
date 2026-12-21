@@ -1,4 +1,4 @@
-"""nova.workflows.core - Core workflow data structures for Glass Nova.
+"""nova.workflows.core - Core workflow data structures for Nova.
 
 Authoritative definitions of Workflow and WorkflowStep dataclasses.
 All other modules should import from here.

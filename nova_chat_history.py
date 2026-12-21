@@ -1,4 +1,4 @@
-r"""Local Persistent Chat History store for Glass Nova.
+r"""Local Persistent Chat History store for Nova.
 
 Stores conversations atomically in %APPDATA%\PC_Complete_Assistant\chat_history.json
 with automatic secret redaction, search, multi-session switching, and safe fallbacks.

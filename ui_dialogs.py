@@ -1,4 +1,4 @@
-"""ui_dialogs.py - Modularized HUD widgets, overlays, and dialogs for Glass Nova UI."""
+"""ui_dialogs.py - Modularized HUD widgets, overlays, and dialogs for Nova UI."""
 import html
 import json
 import math
@@ -668,7 +668,7 @@ class WorkflowEditorDialog(QDialog):
 
 
 class WorkflowTemplatesDialog(QDialog):
-    """Glass UI picker for curated, allow-listed multi-step Glass Nova workflow templates."""
+    """Glass UI picker for curated, allow-listed multi-step Nova workflow templates."""
 
     def __init__(self, templates: list[dict], parent=None):
         super().__init__(parent, Qt.Dialog | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
@@ -1047,7 +1047,7 @@ class WorkflowDebuggerDialog(QDialog):
 
 
 class OnboardingWizardDialog(QDialog):
-    """3-step glass First-Run Onboarding Wizard for Glass Nova."""
+    """3-step glass First-Run Onboarding Wizard for Nova."""
 
     _key_test_done = Signal(bool, str)
 
@@ -1069,7 +1069,7 @@ class OnboardingWizardDialog(QDialog):
         test_key_fn=None,
     ):
         super().__init__(parent)
-        self.setWindowTitle("Welcome to Glass Nova — Quick Setup")
+        self.setWindowTitle("Welcome to Nova — Quick Setup")
         self.setModal(True)
         self.resize(600, 500)
         self.setMinimumSize(540, 460)
@@ -1141,10 +1141,10 @@ class OnboardingWizardDialog(QDialog):
         lay.setContentsMargins(20, 18, 20, 18)
         lay.setSpacing(10)
 
-        t = QLabel("Welcome to Glass Nova")
+        t = QLabel("Welcome to Nova")
         t.setObjectName("title")
         lay.addWidget(t)
-        s = QLabel("Choose how you want Glass Nova to think. You can change this anytime in Settings — no Notepad .env editing needed.")
+        s = QLabel("Choose how you want Nova to think. You can change this anytime in Settings — no Notepad .env editing needed.")
         s.setObjectName("sub")
         s.setWordWrap(True)
         lay.addWidget(s)
@@ -1229,7 +1229,7 @@ class OnboardingWizardDialog(QDialog):
         lay.addWidget(self.style_voice_radio)
         lay.addWidget(self.style_text_radio)
 
-        self.auto_start_mic_chk = QCheckBox("Automatically start microphone listening when Glass Nova opens")
+        self.auto_start_mic_chk = QCheckBox("Automatically start microphone listening when Nova opens")
         self.auto_start_mic_chk.setChecked(bool(current_auto_start_mic) and not current_text_only)
         self.auto_start_mic_chk.setEnabled(not current_text_only)
         self.style_voice_radio.toggled.connect(lambda checked: self.auto_start_mic_chk.setEnabled(checked))
@@ -1246,7 +1246,7 @@ class OnboardingWizardDialog(QDialog):
         self.mic_info_lbl.setWordWrap(True)
         lay.addWidget(self.mic_info_lbl)
 
-        priv = QLabel("🔒 Privacy note: Glass Nova never captures your screen or controls your mouse/keyboard without your explicit permission prompt.")
+        priv = QLabel("🔒 Privacy note: Nova never captures your screen or controls your mouse/keyboard without your explicit permission prompt.")
         priv.setObjectName("sub")
         priv.setWordWrap(True)
         lay.addWidget(priv)

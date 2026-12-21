@@ -1,4 +1,4 @@
-"""nova.ipc - Inter-process communication protocol for Glass Nova.
+"""nova.ipc - Inter-process communication protocol for Nova.
 
 The backend (pc_assistant.py) and UI (ui.py) communicate via line-delimited JSON
 prefixed with @@NOVA@@ over stdin/stdout.

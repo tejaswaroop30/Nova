@@ -2863,7 +2863,7 @@ class LiveManager:
                     model=model_name,
                     contents=prompt,
                     config=types.GenerateContentConfig(
-                        system_instruction="You are Glass Nova, a concise, helpful Windows AI desktop assistant.",
+                        system_instruction="You are Nova, a concise, helpful Windows AI desktop assistant.",
                         temperature=0.4,
                         max_output_tokens=700,
                     ),

@@ -1,4 +1,4 @@
-/* Glass Nova — Integrated 3D Spiral Roadmap (adapted from nova_spiral_roadmap_updated.html) */
+/* Nova — Integrated 3D Spiral Roadmap (adapted from nova_spiral_roadmap_updated.html) */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const journey = document.getElementById('sr-journey');

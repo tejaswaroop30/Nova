@@ -1,4 +1,4 @@
-r"""Safe file & image attachment loader for Glass Nova Chat drag-and-drop.
+r"""Safe file & image attachment loader for Nova Chat drag-and-drop.
 
 Supports text/code files, PDFs, and images (.png/.jpg/.webp/.bmp/.gif) with
 size caps, secret-file blocking (.env/.pem/.key), and Pillow JPEG normalization.
@@ -124,7 +124,7 @@ def _load_image_jpeg_b64(path: Path) -> tuple[str, str]:
 
 
 def prepare_attachment(file_path: str | Path) -> PreparedAttachment:
-    """Validate and prepare a dropped/selected local file for Glass Nova chat."""
+    """Validate and prepare a dropped/selected local file for Nova chat."""
     try:
         p = Path(file_path)
         if not p.is_file():

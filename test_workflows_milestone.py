@@ -1,4 +1,4 @@
-"""Comprehensive automated tests for Glass Nova Workflow Templates & Visual Workflow Debugger."""
+"""Comprehensive automated tests for Nova Workflow Templates & Visual Workflow Debugger."""
 from __future__ import annotations
 
 import json

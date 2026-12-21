@@ -1,8 +1,8 @@
 ====================================================================
-  GLASS NOVA — SIMPLE WINDOWS 10 / 11 INSTALLATION GUIDE
+  NOVA — SIMPLE WINDOWS 10 / 11 INSTALLATION GUIDE
 ====================================================================
 
-Thank you for downloading Glass Nova!
+Thank you for downloading Nova!
 No coding knowledge, Git, or manual terminal commands are required.
 
 
@@ -22,7 +22,7 @@ window — always extract first.
 
 STEP 2: MAKE SURE PYTHON IS INSTALLED (ONE-TIME)
 ------------------------------------------------
-Glass Nova runs using official Python (signed by the Python Software
+Nova runs using official Python (signed by the Python Software
 Foundation), which avoids Windows 11 Smart App Control blocks.
 
 If Python is not installed yet:
@@ -41,9 +41,9 @@ STEP 3: FIRST-TIME SETUP & DAILY LAUNCH
    - Creates an isolated ".venv" folder inside GlassNova
    - Installs the required packages from requirements.txt (1-4 minutes;
      internet connection required for first-time setup only)
-   - Prompts you to launch Glass Nova immediately
+   - Prompts you to launch Nova immediately
 2. Every time after that: Double-click  Start_Glass_Nova.bat
-   - Launches Glass Nova cleanly with no black console window left open
+   - Launches Nova cleanly with no black console window left open
    - Starts in seconds and works even without internet.
 
 
@@ -54,7 +54,7 @@ OPTIONAL: ENABLE ONLINE AI (GEMINI LIVE)
 3. Paste your key after GEMINI_API_KEY= and save the file.
    Example:
    GEMINI_API_KEY=your_key_here
-4. Restart Glass Nova.
+4. Restart Nova.
 
 
 OPTIONAL: ENABLE OFFLINE AI (OLLAMA)
@@ -67,7 +67,7 @@ For full offline AI chat and local screen vision:
 2. Download recommended local models (in Command Prompt):
    ollama pull qwen2.5:3b
    ollama pull moondream
-3. Pick your preferred models anytime inside Glass Nova:
+3. Pick your preferred models anytime inside Nova:
    Settings -> Offline AI & Local Knowledge.
 
 

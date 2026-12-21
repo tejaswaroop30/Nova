@@ -476,7 +476,7 @@ class HumanTakeoverDetector:
 
 
 class SkySafetyGate:
-    """Fail-closed safety gate bridging SkyCore actions to Glass Nova's PermissionManager & ApprovedActionBroker."""
+    """Fail-closed safety gate bridging SkyCore actions to Nova's PermissionManager & ApprovedActionBroker."""
 
     def __init__(
         self,

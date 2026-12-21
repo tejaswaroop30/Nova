@@ -1,4 +1,4 @@
-r"""Daily Productivity Pack for Glass Nova v1.4.0-beta:
+r"""Daily Productivity Pack for Nova v1.4.0-beta:
 - Smart Daily Briefing (date/time, pending tasks, PC health, optional Google Calendar .ics events)
 - Meeting / Class Notes -> Clean Summary, Action Items, Gmail Follow-Up & Calendar Event
 - Zero-OAuth Gmail Quick-Compose & Google Calendar Event URL builders (HTTPS-only, SSRF-safe)
@@ -134,7 +134,7 @@ def build_google_calendar_event_url(
     location: str = "",
 ) -> str:
     """Build an official HTTPS Google Calendar template URL pre-filled with event details."""
-    clean_title = str(title or "").strip() or "Glass Nova Event"
+    clean_title = str(title or "").strip() or "Nova Event"
     if start_dt is None:
         now = datetime.now()
         start_dt = (now + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)

@@ -1,4 +1,4 @@
-/* Glass Nova — Cinematic Scroll Choreography, 4-Act 3D Depth Typography & Telemetry HUD
+/* Nova — Cinematic Scroll Choreography, 4-Act 3D Depth Typography & Telemetry HUD
  * Inspired by Codrops Cinematic Scroll Animations (MIT).
  * Synchronizes depth-scaled typography directly with the 4-Act 3D camera flight in scene.js.
  */
@@ -142,7 +142,7 @@
     { id: 'companions',   label: '06 · COMPANIONS' },
     { id: 'security',     label: '07 · SECURITY' },
     { id: 'setup',        label: '08 · SETUP' },
-    { id: 'finale',       label: '09 · GLASS NOVA' }
+    { id: 'finale',       label: '09 · NOVA' }
   ];
 
   var jBadge = document.querySelector('.nj-badge');

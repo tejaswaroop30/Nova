@@ -1,6 +1,6 @@
-# Contributing to Glass Nova
+# Contributing to Nova
 
-Thank you for your interest in contributing to **Glass Nova**!
+Thank you for your interest in contributing to **Nova**!
 
 ## Development Setup (Windows 10/11)
 

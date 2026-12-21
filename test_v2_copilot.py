@@ -1,4 +1,4 @@
-"""Automated tests for Glass Nova v2.0 Co-Pilot features (App-Aware Spotlight, Workspace Modes, Error Doctor, Snap-to-Solve, Live Lecture Co-Pilot)."""
+"""Automated tests for Nova v2.0 Co-Pilot features (App-Aware Spotlight, Workspace Modes, Error Doctor, Snap-to-Solve, Live Lecture Co-Pilot)."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ class V2CopilotHelpersTests(unittest.TestCase):
         self.assertEqual(pdf.profile, "docs_pdf")
         self.assertTrue(any(a.kind == "snap_solve" for a in pdf.actions))
 
-        # Ignores Glass Nova's own window
+        # Ignores Nova's own window
         self.assertEqual(detect_active_app_context("Nova — Personal AI").profile, "default")
 
     def test_error_doctor_and_snap_solve_prompts(self):

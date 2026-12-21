@@ -78,7 +78,7 @@ class Nova(QMainWindow):
         try: self.tint = cl(int(self.settings.value('tint', 224)), 145, 252)
         except (TypeError, ValueError): self.tint = 224
         self.wake_enabled = str(self.settings.value('wake_enabled', 'true')).lower() != 'false'
-        # Default: clicking X on the main window fully exits Glass Nova (close_to_tray is opt-in)
+        # Default: clicking X on the main window fully exits Nova (close_to_tray is opt-in)
         self.minimize_to_tray = str(self.settings.value('close_to_tray', 'false')).lower() == 'true'
         self.text_mode_active = str(self.settings.value('text_mode_active', 'false')).lower() == 'true'
         try: self.mic_sensitivity = max(0, min(100, int(self.settings.value('mic_sensitivity', 68))))
@@ -219,9 +219,9 @@ class Nova(QMainWindow):
             if txt == '×':
                 self.close_btn = b
                 self.close_btn.setToolTip(
-                    'Minimize Glass Nova to System Tray (use Tray → Exit Glass Nova to quit)'
+                    'Minimize Nova to System Tray (use Tray → Exit Nova to quit)'
                     if self.minimize_to_tray
-                    else 'Close & Exit Glass Nova'
+                    else 'Close & Exit Nova'
                 )
         self.lay.addLayout(tb); content = QHBoxLayout(); content.setSpacing(16); self.lay.addLayout(content, 1)
         side = QFrame(); side.setObjectName('sidebar'); side.setFixedWidth(218); sl = QVBoxLayout(side); sl.setContentsMargins(16, 18, 16, 18); sl.setSpacing(8)
@@ -251,7 +251,7 @@ class Nova(QMainWindow):
 
         tray_menu = QMenu()
         tray_menu.setStyleSheet(MENU_CSS)
-        tray_menu.addAction('Open Glass Nova', self.open_main_window)
+        tray_menu.addAction('Open Nova', self.open_main_window)
         self.tray_spotlight_act = tray_menu.addAction('⚡ Quick-Ask Spotlight (Alt + Space)', self.toggle_spotlight)
         self.tray_clipboard_act = tray_menu.addAction('📋 Smart Clipboard AI (Alt + Shift + C)', self.open_smart_clipboard_ai)
         self.tray_gesture_act = tray_menu.addAction('Hand Gesture Mouse: Off', self.toggle_hand_gesture)
@@ -1078,7 +1078,7 @@ class Nova(QMainWindow):
         pv.addWidget(self.onboarding_btn)
 
         # 6 Curated Live Glass Themes (Cyan, Violet, Rose, Amber, White, Black)
-        theme_box, theme_v = self.panel('Glass Nova Theme', 'Switch accent & light/dark glass style instantly.')
+        theme_box, theme_v = self.panel('Nova Theme', 'Switch accent & light/dark glass style instantly.')
         theme_row = QHBoxLayout(); theme_row.setSpacing(6)
         self._theme_buttons = {}
         for tkey in THEME_ORDER:
@@ -1507,7 +1507,7 @@ class Nova(QMainWindow):
             self.chat_entries.append({'role': 'model', 'text': msg, 'open': False}); del self.chat_entries[:-300]
             self._chat_dirty()
             if hasattr(self, 'tray_icon') and self.tray_icon is not None:
-                self.tray_icon.showMessage('Glass Nova Focus Complete', msg, QSystemTrayIcon.Information, 5000)
+                self.tray_icon.showMessage('Nova Focus Complete', msg, QSystemTrayIcon.Information, 5000)
             return
         if self.focus_timer.active and hasattr(self, 'focus_badge') and self.focus_badge is not None:
             self.focus_badge.setText(self.focus_timer.format_badge())
@@ -1517,7 +1517,7 @@ class Nova(QMainWindow):
             if nudge:
                 self.append_log(f'[Focus Guard] {nudge}')
                 if hasattr(self, 'tray_icon') and self.tray_icon is not None:
-                    self.tray_icon.showMessage('Glass Nova Focus Guard', nudge, QSystemTrayIcon.Information, 4500)
+                    self.tray_icon.showMessage('Nova Focus Guard', nudge, QSystemTrayIcon.Information, 4500)
 
     def run_error_doctor(self, window_title: str = '', from_spotlight: bool = False):
         wt = window_title or get_foreground_window_title()
@@ -1569,7 +1569,7 @@ class Nova(QMainWindow):
             self.append_log(f'[Lecture Co-Pilot] Finished: {len(res.summary_bullets)} notes, {len(res.action_items)} tasks.')
 
     def handle_nova_ui_voice_command(self, text: str, silent_chat: bool = False) -> bool:
-        """Execute a natural voice/chat command that controls Glass Nova's own theme, tab, bot, glass, or Co-Pilot."""
+        """Execute a natural voice/chat command that controls Nova's own theme, tab, bot, glass, or Co-Pilot."""
         hit = match_nova_ui_voice_command(text)
         if hit is None:
             return False
@@ -1577,7 +1577,7 @@ class Nova(QMainWindow):
         reply = ''
         if action == 'theme':
             self.apply_ui_theme(arg, persist=True)
-            reply = f"🎨 Switched Glass Nova theme to {THEMES[arg]['label']}."
+            reply = f"🎨 Switched Nova theme to {THEMES[arg]['label']}."
         elif action == 'page':
             idx_map = {'overview': 0, 'chat': 1, 'tasks': 2, 'tools': 3, 'settings': 4}
             idx = idx_map.get(arg, 0)
@@ -2108,9 +2108,9 @@ class Nova(QMainWindow):
         self._sync_setting_switch('tray', self.minimize_to_tray)
         if hasattr(self, 'close_btn') and self.close_btn is not None:
             self.close_btn.setToolTip(
-                'Minimize Glass Nova to System Tray (use Tray → Exit Glass Nova to quit)'
+                'Minimize Nova to System Tray (use Tray → Exit Nova to quit)'
                 if self.minimize_to_tray
-                else 'Close & Exit Glass Nova'
+                else 'Close & Exit Nova'
             )
 
     def _prompt_permission(self, req_id: str, cat: str, details: str) -> str:
@@ -3406,7 +3406,7 @@ class Nova(QMainWindow):
             self.chat_input.clear()
             self.chat_input.setFocus()
     def set_ai_mode(self, mode: str):
-        """Switch Glass Nova's AI mode ('hybrid', 'online', or 'offline'), persist it, and notify the backend."""
+        """Switch Nova's AI mode ('hybrid', 'online', or 'offline'), persist it, and notify the backend."""
         clean = str(mode or 'hybrid').strip().lower()
         if clean not in ('hybrid', 'online', 'offline'):
             return
@@ -4120,20 +4120,20 @@ class Nova(QMainWindow):
         is_zip = is_source_zip_asset(fname)
         prompt_body = (
             f'Verified update package ready:\n  {fname}\n  SHA-256: {dl.sha256[:16]}…\n\n'
-            'Glass Nova will safely update its app files and restart automatically.\n'
+            'Nova will safely update its app files and restart automatically.\n'
             '• Your .env API key, Python .venv, settings, and workflows will be preserved.\n\n'
-            'Apply update and restart Glass Nova now?'
+            'Apply update and restart Nova now?'
             if is_zip
             else
             f'Verified installer ready:\n  {fname}\n  SHA-256: {dl.sha256[:16]}…\n\n'
-            'Glass Nova will close cleanly and launch the Windows installer so you can complete the update.\n'
+            'Nova will close cleanly and launch the Windows installer so you can complete the update.\n'
             '• Your settings, API key, and workflows in %APPDATA%\\PC_Complete_Assistant will be preserved.\n'
-            '• If Glass Nova does not reopen automatically after installation, launch it from your Start Menu or Desktop shortcut.\n\n'
-            'Close Glass Nova and launch the installer now?'
+            '• If Nova does not reopen automatically after installation, launch it from your Start Menu or Desktop shortcut.\n\n'
+            'Close Nova and launch the installer now?'
         )
         ans = QMessageBox.question(
             self,
-            'Install Verified Glass Nova Update',
+            'Install Verified Nova Update',
             prompt_body,
             QMessageBox.Yes | QMessageBox.No,
         )
@@ -4143,11 +4143,11 @@ class Nova(QMainWindow):
         self.update_install_btn.setEnabled(False)
         self.update_status_lbl.setStyleSheet('color: #5efaff; font-weight: 600;')
         if is_zip:
-            self.update_status_lbl.setText('Stopping backend, applying verified update, and restarting Glass Nova…')
+            self.update_status_lbl.setText('Stopping backend, applying verified update, and restarting Nova…')
             self.shutdown_backend()
             ok, msg = apply_verified_source_zip_update(dl, target_dir=ROOT)
         else:
-            self.update_status_lbl.setText('Launching verified Windows installer and closing Glass Nova…')
+            self.update_status_lbl.setText('Launching verified Windows installer and closing Nova…')
             ok, msg = launch_verified_installer(dl)
         if not ok:
             self._verified_download = None
@@ -4175,7 +4175,7 @@ class Nova(QMainWindow):
         ans = QMessageBox.question(
             self,
             'Open Official GitHub Release',
-            f'Open the official Glass Nova release page in your browser?\n\n{target}\n\nGlass Nova will never run installers without your explicit confirmation.',
+            f'Open the official Nova release page in your browser?\n\n{target}\n\nNova will never run installers without your explicit confirmation.',
             QMessageBox.Yes | QMessageBox.No,
         )
         if ans == QMessageBox.Yes:

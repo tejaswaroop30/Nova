@@ -1,4 +1,4 @@
-"""nova_copilot.py - Glass Nova v2.0 App-Aware Context, Error Doctor, Snap-to-Solve & Live Lecture Co-Pilot."""
+"""nova_copilot.py - Nova v2.0 App-Aware Context, Error Doctor, Snap-to-Solve & Live Lecture Co-Pilot."""
 
 from __future__ import annotations
 
@@ -102,8 +102,8 @@ def detect_active_app_context(window_title: str = "") -> ActiveAppContext:
     raw = str(window_title or "").strip()
     low = raw.lower()
 
-    # Ignore Glass Nova's own windows so we keep the user's real app context
-    if not low or "nova — personal ai" in low or low in ("nova", "quick-ask spotlight", "glass nova quick-ask"):
+    # Ignore Nova's own windows so we keep the user's real app context
+    if not low or "nova — personal ai" in low or low in ("nova", "quick-ask spotlight", "nova quick-ask"):
         profile = "default"
     elif "youtube" in low or "youtu.be" in low:
         profile = "youtube"
@@ -133,7 +133,7 @@ def build_error_doctor_prompt(window_title: str = "") -> str:
     return (
         f"{ctx_line}"
         "Please look at my screen right now using look_at_screen.\n"
-        "You are Glass Nova's 1-Click Screen Error Doctor.\n"
+        "You are Nova's 1-Click Screen Error Doctor.\n"
         "Check my current screen for any error message, crash dialog, red traceback, failed command, or warning.\n"
         "Reply concisely in this exact format:\n"
         "1. **What broke:** (1-2 simple sentences)\n"
@@ -219,7 +219,7 @@ _PAGE_ALIASES: dict[str, str] = {
 
 
 def match_nova_ui_voice_command(text: str) -> Tuple[str, str] | None:
-    """Match natural voice/text commands to control Glass Nova's own themes, tabs, bot, glass, and Co-Pilot tools."""
+    """Match natural voice/text commands to control Nova's own themes, tabs, bot, glass, and Co-Pilot tools."""
     raw = str(text or "").strip()
     if not raw or raw.endswith("?"):
         return None

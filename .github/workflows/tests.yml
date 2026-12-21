@@ -1,4 +1,4 @@
-name: Glass Nova Tests
+name: Nova Tests
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
           python -B test_lifecycle_and_voice_controls.py -v
           python -B test_website.py -v
 
-      - name: Run Glass Nova feature pack unit tests
+      - name: Run Nova feature pack unit tests
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
@@ -54,7 +54,7 @@ jobs:
           python -B test_ui_themes.py -v
           python -B test_v2_copilot.py -v
 
-      - name: Run Glass Nova integration tests
+      - name: Run Nova integration tests
         env:
           QT_QPA_PLATFORM: offscreen
         run: |

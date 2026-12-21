@@ -1,4 +1,4 @@
-"""Automated tests for Glass Nova Windows Installer packaging & Safe In-App Update Checker."""
+"""Automated tests for Nova Windows Installer packaging & Safe In-App Update Checker."""
 from __future__ import annotations
 
 import hashlib
@@ -92,7 +92,7 @@ class GitHubReleaseParsingAndNetworkTests(unittest.TestCase):
     def test_parse_valid_newer_release_and_up_to_date(self):
         payload = {
             "tag_name": "v2.0.0",
-            "name": "Glass Nova v2.0.0",
+            "name": "Nova v2.0.0",
             "html_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v2.0.0",
             "body": "Major update with signed installer.",
             "published_at": "2026-12-01T00:00:00Z",
@@ -309,7 +309,7 @@ class PackagingAndInstallerConfigTests(unittest.TestCase):
                 status="update_available",
                 current_version="1.1.0-beta",
                 latest_version="v1.2.0",
-                release_name="Glass Nova v1.2.0",
+                release_name="Nova v1.2.0",
                 release_notes="New features!",
                 release_url="https://evil.example.com/bad",
             )
@@ -321,7 +321,7 @@ class PackagingAndInstallerConfigTests(unittest.TestCase):
 
         # 2. Up to date
         dummy._apply_update_check_result(
-            UpdateCheckResult(status="up_to_date", current_version="1.1.0-beta", message="Glass Nova is up to date (v1.1.0-beta).")
+            UpdateCheckResult(status="up_to_date", current_version="1.1.0-beta", message="Nova is up to date (v1.1.0-beta).")
         )
         self.assertIn("up to date", dummy.update_status_lbl.text().lower())
 
@@ -343,7 +343,7 @@ class OneClickUpdaterSecurityAndDownloadTests(unittest.TestCase):
         _, digest = self._make_fake_pe(1024)
         payload = {
             "tag_name": "v1.2.0",
-            "name": "Glass Nova v1.2.0",
+            "name": "Nova v1.2.0",
             "html_url": "https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
             "body": "Bug fixes and one-click updater.",
             "assets": [
@@ -712,7 +712,7 @@ class OneClickUpdaterUiTests(unittest.TestCase):
             status="update_available",
             current_version="1.1.0-beta",
             latest_version="v1.2.0",
-            release_name="Glass Nova v1.2.0",
+            release_name="Nova v1.2.0",
             release_notes="One-click update test",
             release_url="https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v1.2.0",
             asset_name="GlassNova-Setup-1.2.0.exe",

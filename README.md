@@ -1,11 +1,11 @@
-# Glass Nova — AI Desktop Assistant for Windows
+# Nova — AI Desktop Assistant for Windows
 
-[![Glass Nova Tests](https://github.com/tejaswaroop30/Glass-Nova/actions/workflows/tests.yml/badge.svg)](https://github.com/tejaswaroop30/Glass-Nova/actions/workflows/tests.yml)
+[![Nova Tests](https://github.com/tejaswaroop30/Glass-Nova/actions/workflows/tests.yml/badge.svg)](https://github.com/tejaswaroop30/Glass-Nova/actions/workflows/tests.yml)
 ![Platform: Windows 10/11](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?logo=windows)
 ![Python: 3.10–3.14](https://img.shields.io/badge/Python-3.10%E2%80%933.14-3776AB?logo=python&logoColor=white)
 ![UI: PySide6](https://img.shields.io/badge/UI-PySide6-41CD52)
 
-**Glass Nova** is an open-source, AI-powered Windows desktop assistant built in Python and PySide6. It combines real-time **Gemini Live** voice and chat interaction, offline `"Hey Nova"` wake-word activation, **Offline Local Mode**, verified **Windows desktop automation**, **screen and document understanding**, **webcam hand-gesture mouse control**, and **animated desktop companions** behind a fail-closed permission system.
+**Nova** is an open-source, AI-powered Windows desktop assistant built in Python and PySide6. It combines real-time **Gemini Live** voice and chat interaction, offline `"Hey Nova"` wake-word activation, **Offline Local Mode**, verified **Windows desktop automation**, **screen and document understanding**, **webcam hand-gesture mouse control**, and **animated desktop companions** behind a fail-closed permission system.
 
 > **Website:** https://tejaswaroop30.github.io/Glass-Nova/
 > **Repository:** https://github.com/tejaswaroop30/Glass-Nova
@@ -82,7 +82,7 @@
 
 ## Architecture Overview
 
-Glass Nova runs as a two-process desktop architecture: a frameless PySide6 glass UI (`ui.py`) communicating over structured JSON IPC (`@@NOVA@@...`) with the backend engine (`pc_assistant.py`).
+Nova runs as a two-process desktop architecture: a frameless PySide6 glass UI (`ui.py`) communicating over structured JSON IPC (`@@NOVA@@...`) with the backend engine (`pc_assistant.py`).
 
 | Layer | Modules | Responsibility |
 | :--- | :--- | :--- |
@@ -115,7 +115,7 @@ Glass Nova runs as a two-process desktop architecture: a frameless PySide6 glass
 1. Download **[GlassNova-Windows-Source-Launcher.zip](https://github.com/tejaswaroop30/Glass-Nova/releases/download/v2.1.0-beta/GlassNova-Windows-Source-Launcher.zip)** from the [v2.1.0-beta Release](https://github.com/tejaswaroop30/Glass-Nova/releases/tag/v2.1.0-beta) (or click **Code → Download ZIP** on GitHub for the latest `main`).
 2. *(Windows 11 Smart App Control tip)* Right-click the downloaded ZIP → **Properties** → check **Unblock** → **Apply → OK**, then right-click → **Extract All…** into a normal folder (e.g., `Desktop\GlassNova`).
 3. Open the extracted folder and double-click **`Install_Nova.bat`** for guided first-time setup (checks Python, creates `.venv`, installs `requirements.txt`, and offers to launch).
-4. After setup, double-click **`Start_Glass_Nova.bat`** anytime to launch Glass Nova cleanly with no console window left open (see `INSTALL.txt` for step-by-step help).
+4. After setup, double-click **`Start_Glass_Nova.bat`** anytime to launch Nova cleanly with no console window left open (see `INSTALL.txt` for step-by-step help).
 
 ### Option 2: Clone from GitHub & Guided Setup
 1. Clone the repository:
@@ -154,13 +154,13 @@ Outputs a bundled application to `dist\GlassNova\GlassNova.exe`.
    MODEL=gemini-2.5-flash-native-audio-preview
    VISION_MODEL=gemini-2.5-flash
    ```
-3. Restart Glass Nova. If `GEMINI_API_KEY` is blank or unreachable, Glass Nova starts automatically in **Offline Local Mode**.
+3. Restart Nova. If `GEMINI_API_KEY` is blank or unreachable, Nova starts automatically in **Offline Local Mode**.
 
 ---
 
 ## Offline Local Mode & Local AI (Ollama)
 
-When offline or without an API key, Glass Nova automatically switches into **Hybrid Offline Mode**:
+When offline or without an API key, Nova automatically switches into **Hybrid Offline Mode**:
 
 1. **Instant Deterministic Commands (0ms, no model required)** via chat or offline Vosk voice:
    - **Nova & Companion**: `"close yourself"`, `"minimize nova"`, `"turn on bot"`, `"turn off bot"`, `"toggle bot"`
@@ -183,7 +183,7 @@ When offline or without an API key, Glass Nova automatically switches into **Hyb
 
 ## Security, Privacy & Permissions
 
-Glass Nova is designed around **fail-closed permission enforcement**:
+Nova is designed around **fail-closed permission enforcement**:
 
 - **9 Separate Permission Categories** (`permissions.py`): `screen_view`, `continuous_screen`, `document_access`, `media_access`, `mouse_keyboard`, `file_modify`, `file_delete`, `app_install`, and `form_purchase`.
 - **One-Click & Voice Session Grants (User-Only)**: Use **🔓 Grant All Session Permissions** in Settings or say/type **"grant all permissions"** to unlock all standard session permissions in one step — while AI models and MCP clients are strictly blocked from self-granting permissions, and `file_delete`, `form_purchase`, and `continuous_screen` always confirm per action.
@@ -196,7 +196,7 @@ Glass Nova is designed around **fail-closed permission enforcement**:
 
 ## Testing
 
-Glass Nova includes **30+ automated test suites (`494+` unit tests + E2E + integration)** including full SkyCore Phases 1–6 & audit regression suites verified via GitHub Actions (`.github/workflows/tests.yml`):
+Nova includes **30+ automated test suites (`494+` unit tests + E2E + integration)** including full SkyCore Phases 1–6 & audit regression suites verified via GitHub Actions (`.github/workflows/tests.yml`):
 
 ```powershell
 # Syntax check across all Python modules
@@ -232,20 +232,20 @@ Glass Nova includes **30+ automated test suites (`494+` unit tests + E2E + integ
 - **"Hey Nova" wake word takes a moment on first run**: Vosk downloads the lightweight `vosk-model-small-en-us-0.15` model (~40 MB) once and caches it locally.
 - **Microphone busy or not responding**: Toggle voice off/on in the UI; `wake_word.py` releases its input stream cleanly on pause and retries automatically with backoff if a mic error occurs.
 - **Frosted glass blur not visible**: Enable **Settings → Personalization → Colors → Transparency effects** in Windows. Clear glass mode works even when transparency is off.
-- **Screen clicks seem offset on high-DPI monitors**: Glass Nova enables Windows Per-Monitor DPI Awareness V2 automatically; ensure display scaling changes are applied before launching Nova.
+- **Screen clicks seem offset on high-DPI monitors**: Nova enables Windows Per-Monitor DPI Awareness V2 automatically; ensure display scaling changes are applied before launching Nova.
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
-**Does Glass Nova work without a Gemini API key?**
+**Does Nova work without a Gemini API key?**
 Yes. Offline Local Mode supports local apps, folders, volume, brightness, window/tab controls, clipboard, screenshots, tasks, memories, calculator math, companion controls, hand gestures, and permission commands without an API key.
 
-**Does Glass Nova monitor my screen in the background?**
+**Does Nova monitor my screen in the background?**
 No. Screen capture and continuous observation require explicit `screen_view` / `continuous_screen` permission and display an active visual indicator badge in the top bar whenever screen observation is active.
 
 **Does it work on macOS or Linux?**
-No. Glass Nova is built specifically for Windows 10/11 and relies on native Win32, UIAutomation, PyCAW, and SAPI APIs.
+No. Nova is built specifically for Windows 10/11 and relies on native Win32, UIAutomation, PyCAW, and SAPI APIs.
 
 ---
 
@@ -278,4 +278,4 @@ No open-source license file (`LICENSE`) is currently present in this repository.
 Contributions, bug reports, and feature ideas are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 ## Code Signing
 
-Glass Nova is seeking code-signing support from the SignPath Foundation to improve the trust and security of its Windows releases. If approved, Windows binaries will be signed through the SignPath Foundation program.
+Nova is seeking code-signing support from the SignPath Foundation to improve the trust and security of its Windows releases. If approved, Windows binaries will be signed through the SignPath Foundation program.

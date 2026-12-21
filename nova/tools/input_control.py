@@ -1,4 +1,4 @@
-"""Permission-gated keyboard and mouse input control tools for Glass Nova."""
+"""Permission-gated keyboard and mouse input control tools for Nova."""
 from __future__ import annotations
 
 import time

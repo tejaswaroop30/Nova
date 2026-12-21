@@ -1,4 +1,4 @@
-"""nova_dpapi.py - Windows DPAPI (CryptProtectData) encryption helper for Glass Nova local JSON state.
+"""nova_dpapi.py - Windows DPAPI (CryptProtectData) encryption helper for Nova local JSON state.
 
 Uses standard-library ctypes against Windows crypt32.dll so local memories, tasks,
 permission audit logs, workflows, and knowledge indexes are encrypted at rest under

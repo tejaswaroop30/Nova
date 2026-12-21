@@ -1,4 +1,4 @@
-"""bot.py - animated, cursor-aware floating desktop companion for Glass Nova.
+"""bot.py - animated, cursor-aware floating desktop companion for Nova.
 
 An original hovering robot (pearl shell, gold trim, black visor, glowing ring eyes)
 painted entirely with QPainter. Shared between ui.py and standalone execution (`python bot.py`).

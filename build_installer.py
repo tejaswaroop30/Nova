@@ -1,4 +1,4 @@
-"""build_installer.py - Reproducible Windows Installer builder for Glass Nova (PyInstaller + Inno Setup 6).
+"""build_installer.py - Reproducible Windows Installer builder for Nova (PyInstaller + Inno Setup 6).
 
 Usage:
     python build_installer.py --check     # Validate version, PyInstaller config, .iss script & ISCC.exe
@@ -75,14 +75,14 @@ def validate_packaging_setup() -> dict:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Build Glass Nova Windows Installer (Inno Setup 6).")
+    parser = argparse.ArgumentParser(description="Build Nova Windows Installer (Inno Setup 6).")
     parser.add_argument("--check", action="store_true", help="Validate packaging configuration without building.")
     parser.add_argument("--skip-exe", action="store_true", help="Skip PyInstaller step and reuse dist/GlassNova/.")
     args = parser.parse_args(argv)
 
     info = validate_packaging_setup()
     if args.check:
-        print(f"Glass Nova Installer Check — Version: v{info['version']}")
+        print(f"Nova Installer Check — Version: v{info['version']}")
         print(f"  Inno Setup Script : {info['iss_path']} ({'OK' if info['iss_exists'] else 'MISSING'})")
         print(f"  PyInstaller Specs : {info['hidden_imports_count']} hidden imports, {info['data_entries_count']} data entries")
         print(f"  User Data Guard   : {'OK' if info['preserves_user_data'] else 'MISSING'}")

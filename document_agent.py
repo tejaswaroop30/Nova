@@ -1,4 +1,4 @@
-"""PDF and document understanding agent for Glass Nova.
+"""PDF and document understanding agent for Nova.
 
 Extracts text across all pages, passes native PDF bytes for multimodal/scanned OCR,
 explains diagrams/tables, lists all modules/chapters, and optionally writes results to Notepad.

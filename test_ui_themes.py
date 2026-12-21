@@ -1,4 +1,4 @@
-"""Automated tests for Glass Nova's 6 Live Themes, Hover Glow, Chat Bubbles & Toggle Switches."""
+"""Automated tests for Nova's 6 Live Themes, Hover Glow, Chat Bubbles & Toggle Switches."""
 
 from __future__ import annotations
 

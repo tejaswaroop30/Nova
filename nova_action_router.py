@@ -459,7 +459,7 @@ def match_offline_command(user_text: str) -> dict[str, Any] | None:
     if any(p in clean for p in (
         "close nova", "exit nova", "quit nova", "shut down nova", "shutdown nova",
         "close yourself", "exit yourself", "quit yourself", "shut yourself down",
-        "close glass nova", "exit glass nova", "goodbye nova", "bye nova",
+        "close nova", "exit nova", "goodbye nova", "bye nova",
     )):
         return {"action": "nova_control", "arguments": {"action": "close"}, "description": "Close Nova"}
 

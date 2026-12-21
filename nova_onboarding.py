@@ -1,4 +1,4 @@
-r"""nova_onboarding.py - First-run setup helper for Glass Nova.
+r"""nova_onboarding.py - First-run setup helper for Nova.
 
 Provides safe, secret-redacted helpers for:
 - Detecting whether first-run onboarding should be shown
@@ -26,7 +26,7 @@ _PLACEHOLDER_KEYS = frozenset({
 
 
 def get_user_data_dir() -> Path:
-    """Return Glass Nova's persistent per-user data directory (%APPDATA%/PC_Complete_Assistant)."""
+    """Return Nova's persistent per-user data directory (%APPDATA%/PC_Complete_Assistant)."""
     appdata = os.environ.get("APPDATA")
     if appdata:
         return Path(appdata) / "PC_Complete_Assistant"

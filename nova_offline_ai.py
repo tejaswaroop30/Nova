@@ -1,6 +1,6 @@
 """nova_offline_ai.py - Local Ollama runtime, 4 GB VRAM resource manager, context manager, local vision, and Offline Capability Manager.
 
-Designed specifically to keep Glass Nova fast, capable, and memory-safe on laptops such as
+Designed specifically to keep Nova fast, capable, and memory-safe on laptops such as
 16 GB RAM + RTX 3050 (4 GB VRAM), using only the Python standard library (+ optional psutil).
 """
 from __future__ import annotations

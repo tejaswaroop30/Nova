@@ -1,4 +1,4 @@
-r"""Floating Global Quick-Ask Spotlight Bar (Alt + Space) for Glass Nova.
+r"""Floating Global Quick-Ask Spotlight Bar (Alt + Space) for Nova.
 
 Provides a lightweight, always-on-top dark-glass command & prompt bar that
 shares Nova's single live backend session, voice controls, and chat transcript.
@@ -156,7 +156,7 @@ _STATE_DOT_COLORS = {
 
 
 class SpotlightBar(QWidget):
-    """Floating OS-wide Quick-Ask Spotlight Bar for Glass Nova."""
+    """Floating OS-wide Quick-Ask Spotlight Bar for Nova."""
 
     submitted = Signal(str)
     mic_toggled = Signal()
@@ -172,7 +172,7 @@ class SpotlightBar(QWidget):
     def __init__(self, parent=None, shortcut_label: str = "Alt + Space"):
         super().__init__(parent)
         self.setObjectName("NovaSpotlightBar")
-        self.setWindowTitle("Glass Nova Quick-Ask")
+        self.setWindowTitle("Nova Quick-Ask")
         self.setWindowFlags(
             Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
         )
@@ -220,7 +220,7 @@ class SpotlightBar(QWidget):
 
         self.input = QLineEdit(self.card)
         self.input.setObjectName("spotlightInput")
-        self.input.setPlaceholderText("Ask Glass Nova anything…  (Enter to send, Esc to close)")
+        self.input.setPlaceholderText("Ask Nova anything…  (Enter to send, Esc to close)")
         self.input.returnPressed.connect(self._submit)
         row1.addWidget(self.input, 1)
 
@@ -252,7 +252,7 @@ class SpotlightBar(QWidget):
 
         self.send_btn = QPushButton("↵", self.card)
         self.send_btn.setObjectName("spotSendBtn")
-        self.send_btn.setToolTip("Send message to Glass Nova")
+        self.send_btn.setToolTip("Send message to Nova")
         self.send_btn.clicked.connect(self._submit)
         row1.addWidget(self.send_btn)
 
@@ -290,7 +290,7 @@ class SpotlightBar(QWidget):
 
         self.copy_reply_btn = QPushButton("📋 Copy", self.card)
         self.copy_reply_btn.setObjectName("spotLinkBtn")
-        self.copy_reply_btn.setToolTip("Copy Glass Nova's reply to your clipboard")
+        self.copy_reply_btn.setToolTip("Copy Nova's reply to your clipboard")
         self.copy_reply_btn.setVisible(False)
         self.copy_reply_btn.clicked.connect(self.copy_latest_reply)
         row2.addWidget(self.copy_reply_btn)
@@ -308,7 +308,7 @@ class SpotlightBar(QWidget):
 
         self.exit_btn = QPushButton("⏻ Exit", self.card)
         self.exit_btn.setObjectName("spotDangerBtn")
-        self.exit_btn.setToolTip("Exit Glass Nova completely")
+        self.exit_btn.setToolTip("Exit Nova completely")
         self.exit_btn.clicked.connect(self._request_exit)
         row2.addWidget(self.exit_btn)
 
@@ -421,7 +421,7 @@ class SpotlightBar(QWidget):
         self.clip_preview_lbl.setText("")
         for btn in self.clip_action_btns.values():
             btn.setVisible(True)
-        self.input.setPlaceholderText("Ask Glass Nova anything…  (Enter to send, Esc to close)")
+        self.input.setPlaceholderText("Ask Nova anything…  (Enter to send, Esc to close)")
         self._sync_height()
 
     def _run_clipboard_action(self, action_key: str):
@@ -795,9 +795,9 @@ QPushButton#spotClipActionBtn:hover {{
         body = "".join(self._reply_chunks).strip()
         if body:
             safe_body = html.escape(body).replace("\n", "<br>")
-            parts.append(f'<p style="margin:0;color:{c_body};"><b>Glass Nova:</b> {safe_body}</p>')
+            parts.append(f'<p style="margin:0;color:{c_body};"><b>Nova:</b> {safe_body}</p>')
         elif self._thinking:
-            parts.append(f'<p style="margin:0;color:{c_think};"><i>Glass Nova is thinking…</i></p>')
+            parts.append(f'<p style="margin:0;color:{c_think};"><i>Nova is thinking…</i></p>')
         if self._reply_error:
             safe_err = html.escape(self._reply_error).replace("\n", "<br>")
             parts.append(f'<p style="margin:6px 0 0 0;color:{c_err};">{safe_err}</p>')

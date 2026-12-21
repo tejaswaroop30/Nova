@@ -1,4 +1,4 @@
-/* Glass Nova — Universal Adaptive Performance Engine & Zero-Reflow Layout Cache
+/* Nova — Universal Adaptive Performance Engine & Zero-Reflow Layout Cache
  * Automatically profiles CPU cores, device memory, mobile/touch class, network save-data,
  * WebGL renderer capability, and live FPS pacing to select & dynamically tune 4 tiers:
  *   "ultra" | "high" | "medium" | "low"

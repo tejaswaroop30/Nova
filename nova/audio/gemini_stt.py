@@ -1,5 +1,5 @@
 """
-High-accuracy voice transcription enhancer for Glass Nova & Ultra Mode.
+High-accuracy voice transcription enhancer for Nova & Ultra Mode.
 
 Design:
 - In Online / Hybrid mode (when Gemini client is available and NOT in strict

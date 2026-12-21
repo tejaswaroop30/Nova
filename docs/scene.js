@@ -1,4 +1,4 @@
-/* Glass Nova — Universal Adaptive 3D World Engine
+/* Nova — Universal Adaptive 3D World Engine
  * Adapts particle count, DPR, antialiasing, geometry complexity, lighting & FPS pacing
  * automatically across low-end Android, iPhones, integrated laptops, and gaming PCs via window.__novaPerf.
  * Zero layout thrashing: reads exclusively from cached layout measurements.

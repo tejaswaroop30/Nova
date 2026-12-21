@@ -1,4 +1,4 @@
-"""Win32 window enumeration, class inspection, shell protection, and wait helpers for Glass Nova tools."""
+"""Win32 window enumeration, class inspection, shell protection, and wait helpers for Nova tools."""
 from __future__ import annotations
 
 import ctypes

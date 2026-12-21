@@ -1,4 +1,4 @@
-"""nova_workspace.py - Glass Nova v2.0 1-Click Workspace Modes, Pomodoro Focus Timer & Distraction Guard."""
+"""nova_workspace.py - Nova v2.0 1-Click Workspace Modes, Pomodoro Focus Timer & Distraction Guard."""
 
 from __future__ import annotations
 

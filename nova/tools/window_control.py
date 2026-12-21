@@ -1,4 +1,4 @@
-"""Permission-gated Windows window management and safe application lifecycle controls for Glass Nova."""
+"""Permission-gated Windows window management and safe application lifecycle controls for Nova."""
 from __future__ import annotations
 
 import ctypes

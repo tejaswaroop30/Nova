@@ -1,4 +1,4 @@
-"""Tests for Glass Nova screen understanding, coordinate accuracy, clicking, and verification.
+"""Tests for Nova screen understanding, coordinate accuracy, clicking, and verification.
 
 Run:  .venv\\Scripts\\python.exe -B test_screen_interaction.py -v
 """
@@ -435,8 +435,8 @@ class UnifiedClickAndVerifyTests(unittest.TestCase):
              patch("pyautogui.hotkey"):
 
             # 1. Readback confirms text appeared -> verified=True
-            with patch.object(desktop_agent, "_read_notepad_text", side_effect=["", "Hello Glass Nova\r\n"]):
-                r_ok = desktop_agent.write_in_notepad("Hello Glass Nova")
+            with patch.object(desktop_agent, "_read_notepad_text", side_effect=["", "Hello Nova\r\n"]):
+                r_ok = desktop_agent.write_in_notepad("Hello Nova")
                 self.assertEqual((r_ok["ok"], r_ok["verified"]), (True, True))
 
             # 2. Readback shows text did NOT appear even after retry -> ok=False, verified=False

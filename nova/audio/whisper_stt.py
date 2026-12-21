@@ -1,5 +1,5 @@
 """
-Offline high-accuracy speech-to-text for Glass Nova (100% local, zero network).
+Offline high-accuracy speech-to-text for Nova (100% local, zero network).
 
 Backends (selected automatically, zero duplicate microphone streams):
 1. Primary: `faster-whisper` (CTranslate2, CPU int8, local_files_only=True)

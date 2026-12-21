@@ -18,7 +18,7 @@ from nova_action_router import ACTION_SCHEMAS, ApprovedActionBroker, validate_pr
 from nova_local_knowledge import LocalKnowledgeStore, knowledge_store
 from nova_offline_ai import ConversationContextManager, OllamaClient
 
-_OFFLINE_SYSTEM_PROMPT = """You are Glass Nova running in Offline Local Mode on Windows using a local Ollama model.
+_OFFLINE_SYSTEM_PROMPT = """You are Nova running in Offline Local Mode on Windows using a local Ollama model.
 Be concise, accurate, helpful, and honest about what requires internet vs. what you can do locally.
 You can answer questions, explain concepts, write/analyze code, summarize local documents, brainstorm, and plan safe local Windows tasks.
 

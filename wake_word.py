@@ -1,4 +1,4 @@
-"""Offline, local wake-word and single-breath voice command listener for Glass Nova.
+"""Offline, local wake-word and single-breath voice command listener for Nova.
 
 Uses Vosk locally with ultra-low CPU to detect 'Hey Nova' (plus any immediate trailing
 offline command such as 'Hey Nova open calculator') and coordinates safe microphone

@@ -1,4 +1,4 @@
-"""Automatic media ducking and mic-safe listening attenuation for Glass Nova.
+"""Automatic media ducking and mic-safe listening attenuation for Nova.
 
 Problem: when a song plays at 100% volume (e.g. YouTube in Chrome, especially with audio boosters
 like FxSound), the laptop speakers overwhelm the built-in microphone so Nova cannot hear the user

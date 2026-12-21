@@ -1,4 +1,4 @@
-"""build_release_zip.py - Build a clean, beginner-friendly Windows Source+Launcher ZIP for Glass Nova.
+"""build_release_zip.py - Build a clean, beginner-friendly Windows Source+Launcher ZIP for Nova.
 
 Excludes .env, .git, .venv, tests, caches, website docs/, and unsigned GlassNova.exe.
 Outputs: dist/GlassNova-Windows-Source-Launcher.zip
@@ -22,7 +22,7 @@ EXCLUDE_PY_NAMES = {
 INCLUDE_ROOT_FILES = [
     "Install_Nova.bat",
     "Start_Glass_Nova.bat",
-    "Launch Glass Nova.vbs",
+    "Launch Nova.vbs",
     "INSTALL.txt",
     "README.md",
     "requirements.txt",

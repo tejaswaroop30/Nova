@@ -1,4 +1,4 @@
-"""Automated tests for Glass Nova's Local Persistent Chat History."""
+"""Automated tests for Nova's Local Persistent Chat History."""
 
 from __future__ import annotations
 

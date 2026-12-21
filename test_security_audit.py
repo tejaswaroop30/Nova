@@ -1,4 +1,4 @@
-"""Security audit and reliability test suite for Glass Nova.
+"""Security audit and reliability test suite for Nova.
 
 Verifies:
 1. Fail-closed permission enforcement (no bypass when prompt_callback is None)
@@ -842,7 +842,7 @@ class ComprehensiveSecurityHardeningTests(unittest.TestCase):
             idx_path = Path(td) / "kb.json"
             docs_dir = Path(td) / "notes"
             docs_dir.mkdir()
-            (docs_dir / "hello.txt").write_text("Glass Nova cross-process knowledge sync works cleanly.", encoding="utf-8")
+            (docs_dir / "hello.txt").write_text("Nova cross-process knowledge sync works cleanly.", encoding="utf-8")
             store_ui = nlk.LocalKnowledgeStore(index_file=idx_path)
             store_bg = nlk.LocalKnowledgeStore(index_file=idx_path)
             self.assertEqual(store_bg.list_folders(), [])

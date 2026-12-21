@@ -1,4 +1,4 @@
-"""nova.audio - Audio pipeline components for Glass Nova.
+"""nova.audio - Audio pipeline components for Nova.
 
 Provides:
 - AudioPlayer: Non-blocking speaker output stream

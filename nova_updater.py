@@ -1,4 +1,4 @@
-"""nova_updater.py - Safe, verified one-click GitHub Releases updater for Glass Nova.
+"""nova_updater.py - Safe, verified one-click GitHub Releases updater for Nova.
 
 Security guarantees:
 - Checks ONLY the official tejaswaroop30/Glass-Nova GitHub Releases API over HTTPS.
@@ -62,7 +62,7 @@ _PRERELEASE_ORDER = {
 
 
 def get_current_version() -> str:
-    """Return the currently installed Glass Nova semantic version string."""
+    """Return the currently installed Nova semantic version string."""
     return APP_VERSION
 
 
@@ -154,7 +154,7 @@ def is_trusted_release_url(url: str) -> bool:
 
 
 def is_trusted_asset_url(url: str) -> bool:
-    """Validate that a download URL points strictly to an official Glass Nova EXE installer or Source ZIP asset."""
+    """Validate that a download URL points strictly to an official Nova EXE installer or Source ZIP asset."""
     if not is_trusted_release_url(url):
         return False
     parsed = urlparse(url.strip())
@@ -247,12 +247,12 @@ def _extract_body_sha256(body: str, asset_name: str = "") -> str:
 
 
 def is_source_zip_asset(name: str) -> bool:
-    """Return True if *name* is an official Glass Nova Windows Source+Launcher ZIP asset."""
+    """Return True if *name* is an official Nova Windows Source+Launcher ZIP asset."""
     return bool(isinstance(name, str) and _SOURCE_ZIP_NAME_RE.match(name.strip()))
 
 
 def is_supported_update_asset_name(name: str) -> bool:
-    """Return True if *name* is an official Glass Nova EXE installer or Source ZIP asset."""
+    """Return True if *name* is an official Nova EXE installer or Source ZIP asset."""
     if not isinstance(name, str):
         return False
     clean = name.strip()
@@ -378,7 +378,7 @@ def parse_github_release_payload(payload: Any, current_version: str = APP_VERSIO
         release_notes=notes,
         release_url=safe_url,
         published_at=published,
-        message=f"Glass Nova is up to date (v{current_version.lstrip('vV')}).",
+        message=f"Nova is up to date (v{current_version.lstrip('vV')}).",
         asset_name=asset_name,
         asset_size=asset_size,
         asset_download_url=asset_url,
@@ -517,7 +517,7 @@ def verify_installer_file(
         except (zipfile.BadZipFile, OSError) as exc:
             return False, "", f"Downloaded file is not a valid ZIP archive: {exc}"
         if not names or not any(n.rstrip("/").endswith("ui.py") for n in names):
-            return False, "", "Downloaded ZIP does not contain Glass Nova application files."
+            return False, "", "Downloaded ZIP does not contain Nova application files."
     else:
         try:
             with p.open("rb") as f:
@@ -554,7 +554,7 @@ def download_update_installer(
     on_response_open: Optional[Callable[[Any], None]] = None,
     progress_min_interval: float = 0.1,
 ) -> DownloadResult:
-    """Download and verify the official Glass Nova installer into a temporary folder.
+    """Download and verify the official Nova installer into a temporary folder.
 
     Never raises uncaught exceptions; deletes partial or corrupted files automatically.
     """
@@ -566,7 +566,7 @@ def download_update_installer(
     if not name or not is_supported_update_asset_name(name) or not is_trusted_asset_url(url):
         return DownloadResult(
             status="error",
-            message="Release does not contain a trusted official Glass Nova download URL.",
+            message="Release does not contain a trusted official Nova download URL.",
         )
 
     if not expected_sha:
@@ -729,7 +729,7 @@ def build_installer_launch_args(
     base_dir = Path(allowed_dir).resolve() if allowed_dir else get_update_temp_dir()
     p = raw_path.resolve()
     if p.parent != base_dir:
-        raise ValueError("Installer path must reside inside Glass Nova's temporary update directory.")
+        raise ValueError("Installer path must reside inside Nova's temporary update directory.")
     if not _INSTALLER_NAME_RE.match(p.name):
         raise ValueError(f"Unexpected installer filename: {p.name}")
     if not p.is_file():
@@ -788,7 +788,7 @@ def launch_verified_installer(
         launcher(args, **kwargs)
     except Exception as exc:
         return False, f"Could not launch Windows installer: {exc}"
-    return True, "Installer launched. Glass Nova will now close so the update can complete."
+    return True, "Installer launched. Nova will now close so the update can complete."
 
 
 def _safe_zip_member_relpath(raw_name: str) -> Optional[Path]:
@@ -838,7 +838,7 @@ def apply_verified_source_zip_update(
     base_dir = Path(allowed_dir).resolve() if allowed_dir else get_update_temp_dir()
     zip_path = raw_zip.resolve()
     if zip_path.parent != base_dir or not is_source_zip_asset(zip_path.name):
-        return False, "Update archive path is outside Glass Nova's update directory or has an unexpected name."
+        return False, "Update archive path is outside Nova's update directory or has an unexpected name."
 
     ok, _sha, reason = verify_installer_file(
         zip_path,
@@ -850,7 +850,7 @@ def apply_verified_source_zip_update(
 
     target_root = Path(target_dir).resolve()
     if not target_root.is_dir() or not (target_root / "ui.py").is_file():
-        return False, "Target folder does not look like a Glass Nova source installation."
+        return False, "Target folder does not look like a Nova source installation."
     if (target_root / ".git").exists():
         return False, "This looks like a Git development folder — use 'git pull' instead of the in-app ZIP updater."
 
@@ -978,6 +978,6 @@ def apply_verified_source_zip_update(
         try:
             launcher(args, **kwargs)
         except Exception as exc:
-            return True, f"Updated {updated_count} files, but auto-restart failed ({exc}). Please reopen Glass Nova."
+            return True, f"Updated {updated_count} files, but auto-restart failed ({exc}). Please reopen Nova."
 
-    return True, f"Updated {updated_count} files ({skipped_unchanged} unchanged; .env & .venv preserved). Glass Nova will now restart."
+    return True, f"Updated {updated_count} files ({skipped_unchanged} unchanged; .env & .venv preserved). Nova will now restart."

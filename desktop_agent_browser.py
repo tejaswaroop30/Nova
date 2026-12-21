@@ -1,4 +1,4 @@
-"""desktop_agent_browser.py - Verified browser tab management and YouTube player controls for Glass Nova."""
+"""desktop_agent_browser.py - Verified browser tab management and YouTube player controls for Nova."""
 import re
 import sys
 import time

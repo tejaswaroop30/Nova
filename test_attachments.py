@@ -1,4 +1,4 @@
-"""Automated tests for Glass Nova's Drag-and-Drop File & Image Attachments."""
+"""Automated tests for Nova's Drag-and-Drop File & Image Attachments."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ class NovaAttachmentUiTests(unittest.TestCase):
             img_file = root / "diagram.png"
             Image.new("RGB", (48, 48), color=(80, 200, 120)).save(img_file)
             txt_file = root / "notes.txt"
-            txt_file.write_text("Meeting at 3pm about Glass Nova.", encoding="utf-8")
+            txt_file.write_text("Meeting at 3pm about Nova.", encoding="utf-8")
 
             with patch("nova_chat_history.get_chat_history_path", return_value=hist_path), \
                  patch.object(ui.Nova, "_auto_start_backend", lambda self: None), \

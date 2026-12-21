@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title Glass Nova - Installer
+title Nova - Installer
 
 set "APP_DIR=%~dp0"
 cd /d "%APP_DIR%"
@@ -13,7 +13,7 @@ set "LAUNCHER_BAT=%APP_DIR%Start_Glass_Nova.bat"
 
 echo.
 echo ============================================================
-echo   Glass Nova - Guided Windows Setup
+echo   Nova - Guided Windows Setup
 echo ============================================================
 echo.
 
@@ -32,7 +32,7 @@ call :find_any_python
 if defined ANY_PY_VER (
     echo.
     echo [ERROR] Incompatible Python version detected: %ANY_PY_VER%
-    echo Glass Nova requires Python 3.10 to 3.14 ^(Python 3.11 or 3.12 is recommended^).
+    echo Nova requires Python 3.10 to 3.14 ^(Python 3.11 or 3.12 is recommended^).
     echo.
     echo Please download and install Python 3.12 from the official website:
     echo   https://www.python.org/downloads/windows/
@@ -46,7 +46,7 @@ if defined ANY_PY_VER (
 
 echo.
 echo [ERROR] Python was not found on this PC.
-echo Glass Nova requires Python 3.10 to 3.14 ^(Python 3.11 or 3.12 recommended^) to run.
+echo Nova requires Python 3.10 to 3.14 ^(Python 3.11 or 3.12 recommended^) to run.
 where winget >nul 2>&1
 if errorlevel 1 goto :manual_python_install
 
@@ -101,7 +101,7 @@ REM ------------------------------------------------------------
 if not exist "%REQ_FILE%" (
     echo [ERROR] requirements.txt was not found in:
     echo         "%APP_DIR%"
-    echo Please make sure you extracted the entire Glass Nova ZIP folder and try again.
+    echo Please make sure you extracted the entire Nova ZIP folder and try again.
     echo.
     pause
     exit /b 1
@@ -128,7 +128,7 @@ echo.
 REM ------------------------------------------------------------
 REM 3. Install dependencies from requirements.txt into .venv
 REM ------------------------------------------------------------
-echo [3/3] Installing Glass Nova dependencies from requirements.txt...
+echo [3/3] Installing Nova dependencies from requirements.txt...
 echo       ^(This may take 1 to 4 minutes on first setup. Please wait...^)
 echo.
 "%VENV_PY%" -m pip install -r "%REQ_FILE%"
@@ -148,21 +148,21 @@ if errorlevel 1 (
 
 echo.
 echo ============================================================
-echo   Glass Nova installation completed successfully!
+echo   Nova installation completed successfully!
 echo ============================================================
 echo.
 
 REM ------------------------------------------------------------
-REM 4. Offer to launch Glass Nova immediately
+REM 4. Offer to launch Nova immediately
 REM ------------------------------------------------------------
 set "LAUNCH_CHOICE="
-set /p "LAUNCH_CHOICE=Would you like to launch Glass Nova now? (Y/N): "
+set /p "LAUNCH_CHOICE=Would you like to launch Nova now? (Y/N): "
 
 if /i "%LAUNCH_CHOICE%"=="Y" goto :launch_nova
 if /i "%LAUNCH_CHOICE%"=="YES" goto :launch_nova
 
 echo.
-echo You can launch Glass Nova anytime by double-clicking Start_Glass_Nova.bat.
+echo You can launch Nova anytime by double-clicking Start_Glass_Nova.bat.
 echo.
 pause
 exit /b 0
@@ -170,19 +170,19 @@ exit /b 0
 :launch_nova
 echo.
 if exist "%LAUNCHER_BAT%" (
-    echo Launching Glass Nova via Start_Glass_Nova.bat...
+    echo Launching Nova via Start_Glass_Nova.bat...
     call "%LAUNCHER_BAT%"
 ) else if exist "%VENV_PYW%" (
-    echo Launching Glass Nova...
+    echo Launching Nova...
     start "" /D "%APP_DIR%" "%VENV_PYW%" "%APP_DIR%ui.py"
 ) else (
-    echo Launching Glass Nova...
+    echo Launching Nova...
     start "" /D "%APP_DIR%" "%VENV_PY%" "%APP_DIR%ui.py"
 )
 if errorlevel 1 (
     set "LAUNCH_ERR=%ERRORLEVEL%"
     echo.
-    echo [ERROR] Glass Nova exited with error code %LAUNCH_ERR%.
+    echo [ERROR] Nova exited with error code %LAUNCH_ERR%.
     echo Check the message above for details.
     echo.
     pause
