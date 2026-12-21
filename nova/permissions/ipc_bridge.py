@@ -1,7 +1,7 @@
-"""nova.permissions.ipc_bridge - Permission IPC bridge and hands-free voice approval.
+"""nova.permissions.ipc_bridge - Compatibility permission IPC bridge and hands-free voice approval.
 
-Provides the permission callback used by tools to request user approval via the UI,
-with support for hands-free voice approval while the conversational microphone is active.
+Note: The live desktop backend (`pc_assistant.py`) owns the active runtime permission IPC loop;
+this module is retained as a standalone testable compatibility bridge used by security/unit tests.
 """
 from __future__ import annotations
 

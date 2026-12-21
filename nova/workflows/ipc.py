@@ -70,7 +70,9 @@ def _request_step_approval_from_ui(step_index: int, total_steps: int, action_nam
     if not signaled:
         _emit("workflow_step_closed", id=req_id)
 
-    return bool(entry.get("approved", False))
+    approved = bool(entry.get("approved", False))
+    _emit("state", v="executing" if approved else "idle")
+    return approved
 
 
 __all__ = [

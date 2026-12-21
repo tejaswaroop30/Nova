@@ -229,6 +229,14 @@ class DesktopBot(QWidget):
             self._last = time.monotonic()
             self._timer.start()
         super().showEvent(e)
+        try:
+            import ctypes, os as _os, sys as _sys
+            if _sys.platform == "win32" and _os.environ.get("QT_QPA_PLATFORM", "").strip().lower() != "offscreen":
+                hwnd = int(self.winId())
+                if hwnd:
+                    ctypes.windll.user32.SetWindowDisplayAffinity(hwnd, 0x00000011)
+        except Exception:
+            pass
 
     def hideEvent(self, e):
         self._timer.stop()

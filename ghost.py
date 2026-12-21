@@ -189,6 +189,14 @@ class GhostWidget(QWidget):
         self.last_tick = time.monotonic()
         self.timer.start()
         super().showEvent(event)
+        try:
+            import ctypes, os as _os, sys as _sys
+            if _sys.platform == "win32" and _os.environ.get("QT_QPA_PLATFORM", "").strip().lower() != "offscreen":
+                hwnd = int(self.winId())
+                if hwnd:
+                    ctypes.windll.user32.SetWindowDisplayAffinity(hwnd, 0x00000011)
+        except Exception:
+            pass
 
     def hideEvent(self, event):
         self.timer.stop()

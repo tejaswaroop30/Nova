@@ -492,6 +492,7 @@ def grant_all_session_permissions_user(source: str = "ui") -> dict:
         "ok": True,
         "verified": True,
         "granted": targets,
+        "spoken_message": "All session permissions granted.",
         "message": (
             f"Granted all standard session permissions ({cats_str}). "
             "High-risk actions (file deletion, app installs, purchases) still ask before running."
@@ -1207,9 +1208,13 @@ def parse_skycore_trigger(text: str, skycore_active: bool = False) -> tuple[str,
     raw = str(text or "").strip()
     if not raw:
         return "none", ""
-    # Normalize whitespace, punctuation, and spaced voice transcription ("sky core" -> "skycore")
+    # Normalize whitespace, punctuation, and common voice-ASR mishearings
+    # ("sky core"/"skycorps" -> "skycore", "ultra mood"/"ultra more"/"ultra mod" -> "ultra mode",
+    #  "burn off ultra mode" -> "turn off ultra mode").
     norm = " ".join(raw.lower().split())
-    norm = re.sub(r"\bsky\s+core\b", "skycore", norm)
+    norm = re.sub(r"\bsky\s*(?:core|corps|kari)\b", "skycore", norm)
+    norm = re.sub(r"\bultra\s+(?:mood|more|mod|mowed|mote|motor|mold|load)\b", "ultra mode", norm)
+    norm = re.sub(r"\b(?:burn|born|torn)\s+(off|on)\s+(ultra(?:\s+mode)?|skycore(?:\s+mode)?)\b", r"turn \1 \2", norm)
     clean = norm.strip(" .,!?;:\"'")
     # Strip optional leading wake phrase and polite prefixes ("hey nova, please switch to skycore mode")
     clean = re.sub(r"^(?:hey\s+nova|nova)[,\s]+", "", clean).strip()
@@ -1294,7 +1299,8 @@ def parse_skycore_trigger(text: str, skycore_active: bool = False) -> tuple[str,
         return "clarify", raw
 
     # Inline task triggers (e.g. "Use SkyCore to open Notepad", "Use Ultra Mode to click Next")
-    raw_norm = re.sub(r"\bsky\s+core\b", "SkyCore", raw, flags=re.IGNORECASE)
+    raw_norm = re.sub(r"\bsky\s*(?:core|corps|kari)\b", "SkyCore", raw, flags=re.IGNORECASE)
+    raw_norm = re.sub(r"\bultra\s+(?:mood|more|mod|mowed|mote|motor|mold|load)\b", "Ultra Mode", raw_norm, flags=re.IGNORECASE)
     raw_norm = re.sub(r"^(?:hey\s+nova|nova)[,\s]+", "", raw_norm, flags=re.IGNORECASE).strip()
     m = re.match(
         r"^(?:(?:switch|change)\s+to\s+(?:nova\s+)?(?:skycore|ultra)(?:\s+mode)?(?:\s+(?:and|to))?|use\s+(?:nova\s+)?(?:skycore|ultra(?:\s+mode)?)\s+to|ask\s+(?:nova\s+)?(?:skycore|ultra(?:\s+mode)?)\s+to|(?:skycore|ultra\s+mode))\s*[:,\-]?\s+(.+)$",
@@ -1303,7 +1309,7 @@ def parse_skycore_trigger(text: str, skycore_active: bool = False) -> tuple[str,
     )
     if m:
         goal = m.group(1).strip(" .,!?;:")
-        if goal and goal.lower() not in ("mode", "please"):
+        if goal and goal.lower() not in ("mode", "mood", "more", "mod", "please"):
             return "run", goal
 
     if skycore_active:
@@ -1784,7 +1790,7 @@ class LiveManager:
                     emit("model", text=reply_bp)
                     emit("turn_end", interrupted=False)
                     if self.voice_output:
-                        self._speak_offline_tts(reply_bp)
+                        self._speak_offline_tts(res_bp.get("spoken_message") or reply_bp)
                     return
                 if bulk_perm == "revoke_all":
                     self._suppress_model_turn_until = max(
@@ -2493,7 +2499,7 @@ class LiveManager:
             emit("model", text=reply_bp)
             emit("turn_end", interrupted=False)
             if self.voice_output:
-                self._speak_offline_tts(reply_bp)
+                self._speak_offline_tts(res_bp.get("spoken_message") or reply_bp)
             self.set_state(self._rest_state())
             return
         if bulk_perm == "revoke_all":
@@ -2773,7 +2779,7 @@ class LiveManager:
                 emit("model", text=reply_bp)
                 emit("turn_end", interrupted=False)
                 if self.voice_output:
-                    self._speak_offline_tts(reply_bp)
+                    self._speak_offline_tts(res_bp.get("spoken_message") or reply_bp)
                 self.set_state(self._rest_state())
                 continue
             if bulk_perm == "revoke_all":
@@ -2877,7 +2883,12 @@ class LiveManager:
                     model=model_name,
                     contents=prompt,
                     config=types.GenerateContentConfig(
-                        system_instruction="You are Nova, a concise, helpful Windows AI desktop assistant.",
+                        system_instruction=(
+                            "You are Nova, a concise, helpful Windows AI desktop assistant. "
+                            "Nova includes an autonomous desktop agent called SkyCore (also called Ultra Mode) "
+                            "which users can activate by saying 'switch to ultra mode' or clicking the Ultra Mode toggle. "
+                            "Never claim Nova does not have Ultra Mode or SkyCore."
+                        ),
                         temperature=0.4,
                         max_output_tokens=700,
                     ),

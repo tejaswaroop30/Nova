@@ -19,7 +19,7 @@ from nova_updater import APP_VERSION
 import build_exe
 
 ROOT = Path(__file__).resolve().parent
-ISS_PATH = ROOT / "installer" / "GlassNovaSetup.iss"
+ISS_PATH = ROOT / "installer" / "NovaSetup.iss"
 DIST_APP_DIR = ROOT / "dist" / "GlassNova"
 INSTALLER_OUT_DIR = ROOT / "dist" / "installer"
 

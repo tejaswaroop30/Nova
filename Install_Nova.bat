@@ -9,7 +9,7 @@ set "VENV_DIR=%APP_DIR%.venv"
 set "VENV_PY=%VENV_DIR%\Scripts\python.exe"
 set "VENV_PYW=%VENV_DIR%\Scripts\pythonw.exe"
 set "REQ_FILE=%APP_DIR%requirements.txt"
-set "LAUNCHER_BAT=%APP_DIR%Start_Glass_Nova.bat"
+set "LAUNCHER_BAT=%APP_DIR%Start_Nova.bat"
 
 echo.
 echo ============================================================
@@ -162,7 +162,7 @@ if /i "%LAUNCH_CHOICE%"=="Y" goto :launch_nova
 if /i "%LAUNCH_CHOICE%"=="YES" goto :launch_nova
 
 echo.
-echo You can launch Nova anytime by double-clicking Start_Glass_Nova.bat.
+echo You can launch Nova anytime by double-clicking Start_Nova.bat.
 echo.
 pause
 exit /b 0
@@ -170,7 +170,7 @@ exit /b 0
 :launch_nova
 echo.
 if exist "%LAUNCHER_BAT%" (
-    echo Launching Nova via Start_Glass_Nova.bat...
+    echo Launching Nova via Start_Nova.bat...
     call "%LAUNCHER_BAT%"
 ) else if exist "%VENV_PYW%" (
     echo Launching Nova...

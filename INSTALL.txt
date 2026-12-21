@@ -42,7 +42,7 @@ STEP 3: FIRST-TIME SETUP & DAILY LAUNCH
    - Installs the required packages from requirements.txt (1-4 minutes;
      internet connection required for first-time setup only)
    - Prompts you to launch Nova immediately
-2. Every time after that: Double-click  Start_Glass_Nova.bat
+2. Every time after that: Double-click  Start_Nova.bat
    - Launches Nova cleanly with no black console window left open
    - Starts in seconds and works even without internet.
 

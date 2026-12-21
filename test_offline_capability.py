@@ -468,8 +468,8 @@ class TestOfflineRouterToolDefsAndLiveManagerHybrid(unittest.TestCase):
                 if cleanup_fn:
                     cleanup_fn()
 
-        # 3. Start_Glass_Nova.bat does NOT unconditionally run pip install --upgrade pip
-        bat_txt = (Path(__file__).resolve().parent / "Start_Glass_Nova.bat").read_text(encoding="utf-8")
+        # 3. Start_Nova.bat does NOT unconditionally run pip install --upgrade pip
+        bat_txt = (Path(__file__).resolve().parent / "Start_Nova.bat").read_text(encoding="utf-8")
         self.assertNotIn("pip install --upgrade pip", bat_txt)
         self.assertIn("NEED_INSTALL", bat_txt)
 

@@ -828,7 +828,10 @@ QPushButton#spotClipActionBtn:hover {{
         if sys.platform == "win32" and os.environ.get("QT_QPA_PLATFORM", "").strip().lower() != "offscreen":
             try:
                 import ctypes
-                ctypes.windll.user32.SetForegroundWindow(int(self.winId()))
+                hwnd = int(self.winId())
+                if hwnd:
+                    ctypes.windll.user32.SetWindowDisplayAffinity(hwnd, 0x00000011)
+                    ctypes.windll.user32.SetForegroundWindow(hwnd)
             except Exception:
                 pass
         self.activateWindow()

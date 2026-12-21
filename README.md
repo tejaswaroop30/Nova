@@ -115,7 +115,7 @@ Nova runs as a two-process desktop architecture: a frameless PySide6 glass UI (`
 1. Download **[GlassNova-Windows-Source-Launcher.zip](https://github.com/tejaswaroop30/Nova/releases/download/v2.1.0-beta/GlassNova-Windows-Source-Launcher.zip)** from the [v2.1.0-beta Release](https://github.com/tejaswaroop30/Nova/releases/tag/v2.1.0-beta) (or click **Code → Download ZIP** on GitHub for the latest `main`).
 2. *(Windows 11 Smart App Control tip)* Right-click the downloaded ZIP → **Properties** → check **Unblock** → **Apply → OK**, then right-click → **Extract All…** into a normal folder (e.g., `Desktop\GlassNova`).
 3. Open the extracted folder and double-click **`Install_Nova.bat`** for guided first-time setup (checks Python, creates `.venv`, installs `requirements.txt`, and offers to launch).
-4. After setup, double-click **`Start_Glass_Nova.bat`** anytime to launch Nova cleanly with no console window left open (see `INSTALL.txt` for step-by-step help).
+4. After setup, double-click **`Start_Nova.bat`** anytime to launch Nova cleanly with no console window left open (see `INSTALL.txt` for step-by-step help).
 
 ### Option 2: Clone from GitHub & Guided Setup
 1. Clone the repository:
@@ -123,7 +123,7 @@ Nova runs as a two-process desktop architecture: a frameless PySide6 glass UI (`
    git clone https://github.com/tejaswaroop30/Nova.git
    cd Nova
    ```
-2. Double-click **`Install_Nova.bat`** (first-time setup) or **`Start_Glass_Nova.bat`** (quick launch with no console window).
+2. Double-click **`Install_Nova.bat`** (first-time setup) or **`Start_Nova.bat`** (quick launch with no console window).
 
 ### Option 3: Manual Setup (PowerShell)
 ```powershell

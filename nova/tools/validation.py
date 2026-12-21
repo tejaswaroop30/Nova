@@ -31,7 +31,7 @@ ACTION_SCHEMAS: dict[str, dict[str, Any]] = {
     "press_keyboard_hotkey": {"required": ["keys"], "optional": [], "permission": "mouse_keyboard"},
     "scroll_desktop": {"required": ["direction"], "optional": ["amount"], "permission": "mouse_keyboard"},
     "create_folder": {"required": ["path"], "optional": [], "permission": "file_modify"},
-    "list_folder": {"required": [], "optional": ["path"], "permission": None},
+    "list_folder": {"required": [], "optional": ["path"], "permission": "document_access"},
     "rename_file": {"required": ["path", "new_name"], "optional": [], "permission": "file_modify"},
     "copy_file": {"required": ["source", "destination"], "optional": [], "permission": "file_modify"},
     "move_file": {"required": ["source", "destination"], "optional": [], "permission": "file_modify"},
@@ -69,7 +69,7 @@ ACTION_SCHEMAS: dict[str, dict[str, Any]] = {
     "cancel_operation": {"required": [], "optional": [], "permission": None},
     "offline_capabilities": {"required": [], "optional": [], "permission": None},
     "local_knowledge_control": {"required": ["action"], "optional": ["path", "query"], "permission": None},
-    "search_local_files": {"required": ["query"], "optional": ["folder", "max_results"], "permission": None},
+    "search_local_files": {"required": ["query"], "optional": ["folder", "max_results"], "permission": "document_access"},
     "run_safe_python": {"required": ["code"], "optional": ["timeout_seconds"], "permission": None},
     "skycore_control": {"required": ["action"], "optional": ["goal"], "permission": None},
 }

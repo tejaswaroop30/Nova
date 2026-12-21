@@ -68,7 +68,7 @@ call :find_python
 if not defined PY_CMD if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set "PY_CMD="%LOCALAPPDATA%\Programs\Python\Python312\python.exe""
 if defined PY_CMD goto :create_venv
 
-echo [Nova] Python 3.12 was installed. Please close this window and double-click Start_Glass_Nova.bat again so Windows refreshes PATH.
+echo [Nova] Python 3.12 was installed. Please close this window and double-click Start_Nova.bat again so Windows refreshes PATH.
 pause
 exit /b 0
 
@@ -79,7 +79,7 @@ echo   1. Download Python 3.12 from:
 echo      https://www.python.org/downloads/windows/
 echo   2. Run the installer and CHECK the box:
 echo      "Add python.exe to PATH"
-echo   3. Restart this file ^(Start_Glass_Nova.bat^).
+echo   3. Restart this file ^(Start_Nova.bat^).
 echo.
 pause
 exit /b 1
@@ -108,7 +108,7 @@ if errorlevel 1 (
     echo   - No internet connection during first-time setup.
     echo   - Unsupported Python version ^(Python 3.11 or 3.12 is recommended^).
     echo.
-    echo After fixing the issue, double-click Start_Glass_Nova.bat again.
+    echo After fixing the issue, double-click Start_Nova.bat again.
     echo.
     pause
     exit /b 1

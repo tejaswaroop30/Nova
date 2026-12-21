@@ -24,7 +24,7 @@ Confirm:
 ```
 This runs two reproducible steps:
 1. Bundles Nova into `dist/GlassNova/GlassNova.exe` via `build_exe.py` (excludes tests, caches, `.env`, and unused dev modules; supports `--backend` child-process dispatch so users never need Python installed).
-2. Compiles `installer/GlassNovaSetup.iss` with Inno Setup 6 into:
+2. Compiles `installer/NovaSetup.iss` with Inno Setup 6 into:
    ```text
    dist/installer/GlassNova-Setup-<version>.exe
    ```

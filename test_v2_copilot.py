@@ -180,11 +180,12 @@ class V2CopilotHelpersTests(unittest.TestCase):
             self.assertTrue(tools_files._is_protected_path(Path("D:\\Windows\\System32\\cmd.exe")))
             self.assertIsNotNone(nova_local_knowledge._is_forbidden_index_root(Path("D:\\Program Files\\SomeApp")))
 
-        spec_path = Path(__file__).resolve().parent / "GlassNova.spec"
-        if spec_path.is_file():
-            spec_text = spec_path.read_text(encoding="utf-8")
-            self.assertNotIn("C:/Users/", spec_text)
-            self.assertIn("SPECPATH", spec_text)
+        for spec_name in ("Nova.spec", "GlassNova.spec"):
+            spec_path = Path(__file__).resolve().parent / spec_name
+            if spec_path.is_file():
+                spec_text = spec_path.read_text(encoding="utf-8")
+                self.assertNotIn("C:/Users/", spec_text)
+                self.assertIn("SPECPATH", spec_text)
 
         import build_exe
         with tempfile.TemporaryDirectory() as td:
