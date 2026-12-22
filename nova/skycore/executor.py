@@ -372,6 +372,7 @@ class BackgroundUIAExecutor:
         value: Optional[str],
         mode: ExecutionMode,
         high_risk_confirmed: Optional[bool],
+        uia_mod: Any = None,
     ) -> SkyExecutionResult:
         """Invoke a single UIA pattern and verify the resulting UI state transition."""
         elem = target.uia_element
@@ -388,7 +389,8 @@ class BackgroundUIAExecutor:
                 diagnostics={"pattern": pattern_name, "target_id": target.target_id},
             )
 
-        uia_mod = self._get_uia_module()
+        if uia_mod is None:
+            uia_mod = self._get_uia_module()
         pat = _query_pattern_interface(elem, pattern_name, uia_module=uia_mod)
         if pat is None:
             return SkyExecutionResult(
@@ -691,6 +693,9 @@ class BackgroundUIAExecutor:
                 diagnostics={"pattern": pattern_name, "hung_window": True, "hwnd": int(target.hwnd)},
             )
 
+        # Pre-resolve UIA type library outside the per-call timeout so cold-start comtypes
+        # GetModule("UIAutomationCore.dll") codegen on a fresh Windows machine never causes a false timeout.
+        uia_mod = self._get_uia_module()
         ok_call, val, err_reason = run_uia_bounded(
             lambda: self._run_uia_pattern(
                 target=target,
@@ -699,6 +704,7 @@ class BackgroundUIAExecutor:
                 value=value,
                 mode=mode,
                 high_risk_confirmed=high_risk_confirmed,
+                uia_mod=uia_mod,
             ),
             timeout_s=self._uia_call_timeout_s,
             abort_event=abort_event,
