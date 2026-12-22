@@ -2041,8 +2041,9 @@ class LiveManager:
         """
         with self._tts_lock:
             self._tts_epoch += 1
-        _mic_stream_state["speaking"] = False
-        _mic_stream_state["mute_until"] = 0.0
+            _mic_stream_state["speaking"] = False
+            _mic_stream_state["mute_until"] = 0.0
+            _mic_stream_state["barge_in_triggered"] = False
         self.voice_state.set_speaking(False)
 
     @staticmethod
@@ -2094,66 +2095,71 @@ class LiveManager:
             self._tts_epoch += 1
             my_epoch = self._tts_epoch
 
+        if not hasattr(self, "_tts_play_lock"):
+            self._tts_play_lock = threading.Lock()
+
         def _tts_worker(msg_text: str, epoch_id: int):
-            with self._tts_lock:
-                if epoch_id != self._tts_epoch or not self.voice_output or self.closing:
-                    return
-                _mic_stream_state["barge_in_triggered"] = False
-                _mic_stream_state["barge_in_hits"] = 0
-                _mic_stream_state["speaking"] = True
-                self.voice_state.set_speaking(True)
-                _mic_stream_state["mute_until"] = time.monotonic() + max(1.5, min(6.0, len(msg_text) * 0.065))
-            cleanup_fn = None
-            voice = None
-            try:
-                voice, cleanup_fn, info = self._create_sapi_voice()
-                if voice is None:
-                    if not getattr(self, "_tts_error_logged", False):
-                        self._tts_error_logged = True
-                        emit("log", text=f"[Offline TTS] Unavailable ({info}). Text replies still work.")
-                    return
+            with self._tts_play_lock:
                 with self._tts_lock:
                     if epoch_id != self._tts_epoch or not self.voice_output or self.closing:
                         return
-                    self._sapi_voice = voice
-                try:
-                    voice.Rate = 1
-                except Exception:
-                    pass
-                # Speak asynchronously on this STA COM thread so we can cleanly cancel from the same thread
-                voice.Speak(msg_text, 1 | 2)  # SVSFlagsAsync | SVSFPurgeBeforeSpeak
-                while True:
-                    with self._tts_lock:
-                        cancelled = (epoch_id != self._tts_epoch or not self.voice_output or self.closing)
-                    if cancelled:
-                        try:
-                            voice.Speak("", 1 | 2)
-                        except Exception:
-                            pass
-                        break
-                    try:
-                        if voice.WaitUntilDone(30):
-                            break
-                    except Exception:
-                        break
-            except Exception as exc:
-                emit("log", text=f"[Offline TTS] Speech playback error: {type(exc).__name__}: {exc}")
-            finally:
-                with self._tts_lock:
-                    if voice is not None and self._sapi_voice is voice:
-                        self._sapi_voice = None
-                    if epoch_id == self._tts_epoch:
-                        _mic_stream_state["speaking"] = False
-                        _mic_stream_state["barge_in_triggered"] = False
-                        self.voice_state.set_speaking(False)
-                        if voice is not None:
-                            _mic_stream_state["mute_until"] = time.monotonic() + 0.35
+                    _mic_stream_state["barge_in_triggered"] = False
+                    _mic_stream_state["barge_in_hits"] = 0
+                    _mic_stream_state["speaking"] = True
+                    self.voice_state.set_speaking(True)
+                    _mic_stream_state["mute_until"] = time.monotonic() + max(1.5, min(6.0, len(msg_text) * 0.065))
+                cleanup_fn = None
                 voice = None
-                if cleanup_fn is not None:
+                try:
+                    voice, cleanup_fn, info = self._create_sapi_voice()
+                    if voice is None:
+                        with self._tts_lock:
+                            if not getattr(self, "_tts_error_logged", False):
+                                self._tts_error_logged = True
+                                emit("log", text=f"[Offline TTS] Unavailable ({info}). Text replies still work.")
+                        return
+                    with self._tts_lock:
+                        if epoch_id != self._tts_epoch or not self.voice_output or self.closing:
+                            return
+                        self._sapi_voice = voice
                     try:
-                        cleanup_fn()
+                        voice.Rate = 1
                     except Exception:
                         pass
+                    # Speak asynchronously on this STA COM thread so we can cleanly cancel from the same thread
+                    voice.Speak(msg_text, 1 | 2)  # SVSFlagsAsync | SVSFPurgeBeforeSpeak
+                    while True:
+                        with self._tts_lock:
+                            cancelled = (epoch_id != self._tts_epoch or not self.voice_output or self.closing)
+                        if cancelled:
+                            try:
+                                voice.Speak("", 1 | 2)
+                            except Exception:
+                                pass
+                            break
+                        try:
+                            if voice.WaitUntilDone(30):
+                                break
+                        except Exception:
+                            break
+                except Exception as exc:
+                    emit("log", text=f"[Offline TTS] Speech playback error: {type(exc).__name__}: {exc}")
+                finally:
+                    with self._tts_lock:
+                        if voice is not None and self._sapi_voice is voice:
+                            self._sapi_voice = None
+                        if epoch_id == self._tts_epoch:
+                            _mic_stream_state["speaking"] = False
+                            _mic_stream_state["barge_in_triggered"] = False
+                            self.voice_state.set_speaking(False)
+                            if voice is not None:
+                                _mic_stream_state["mute_until"] = time.monotonic() + 0.35
+                    voice = None
+                    if cleanup_fn is not None:
+                        try:
+                            cleanup_fn()
+                        except Exception:
+                            pass
 
         threading.Thread(target=_tts_worker, args=(clean, my_epoch), name="nova-offline-tts", daemon=True).start()
 
@@ -2380,6 +2386,13 @@ class LiveManager:
                 # Step 2 + H3: Fire 100% reversible standalone controls immediately on live partial
                 # with normalized action dedupe key and early return when suppressed by cooldown.
                 dkey = _instant_dedupe_key(p_txt) if _skycore_mode_state.get("skycore_active") else ""
+                # When Owner Voice Lock is ON, defer instant partial controls until we have >=0.45s
+                # of voiced audio so OVL doesn't reject with insufficient_speech after wiping Vosk/PCM.
+                if dkey:
+                    _ovl_part = _get_owner_voice_lock()
+                    _ovl_part.reload_from_disk(only_if_changed=True)
+                    if _ovl_part.enabled and len(getattr(self, "_offline_utterance_pcm", b"")) < int(16000 * 0.45) * 2:
+                        dkey = ""
                 if dkey:
                     last_cmd = str(getattr(self, "_last_instant_partial_cmd", "") or "")
                     last_ts = float(getattr(self, "_last_instant_partial_ts", 0.0) or 0.0)
@@ -3058,7 +3071,8 @@ class LiveManager:
     async def mic_stop(self, manual: bool = True):
         async with self._mic_lock:
             task, self.mic_task = self.mic_task, None
-            if task is not None:
+            current = asyncio.current_task()
+            if task is not None and task is not current:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
             self.mic_on = False

@@ -309,11 +309,13 @@ class WakeWordListener:
                         else:
                             with self._state_lock:
                                 self.last_command = ""
+                            if vres.reason in ("insufficient_speech", "audio_too_quiet", "embedding_unavailable"):
+                                self._last_trigger_time = 0.0
                 except Exception:
                     allow_wake = False
                     with self._state_lock:
                         self.last_command = ""
-                if allow_wake:
+                if allow_wake and not self._paused_event.is_set() and not self._stop_event.is_set():
                     self._trigger_wake()
 
         self._set_ducker_listening(False)

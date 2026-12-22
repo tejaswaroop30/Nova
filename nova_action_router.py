@@ -274,6 +274,7 @@ class ApprovedActionBroker:
             return {"ok": False, "verified": False, "error": reason}
         if not self.approval(action):
             return {"ok": False, "verified": False, "denied": True, "message": "User declined this action."}
+        perm_cat = None
         if self.permission_checker and name in ACTION_SCHEMAS:
             perm_cat = ACTION_SCHEMAS[name].get("permission")
             # Avoid double-prompting on delete_file(confirm=False) before the tool asks for confirmation,
@@ -323,6 +324,13 @@ class ApprovedActionBroker:
             return out
         except Exception as exc:
             return {"ok": False, "verified": False, "error": str(exc)}
+        finally:
+            if perm_cat:
+                try:
+                    from permissions import permissions as _perm_mgr
+                    _perm_mgr.once_grants_until.pop(perm_cat, None)
+                except Exception:
+                    pass
 
 
 # Spoken vocabulary list for local Vosk recognition when offline or after 'Hey Nova'

@@ -166,30 +166,43 @@ class AudioPlayer:
             if item is None:
                 return
             kind, ep, data = item
-            if ep != self.epoch:
+            with self.lock:
+                if ep != self.epoch or self.closed:
+                    continue
+                s = self.stream
+            if s is None:
                 continue
             try:
                 self._restart_if_needed()
-                s = self.stream
                 if kind == "a":
-                    MicStreamState["speaking"] = True
-                    MicStreamState["playback_rms"] = _pcm16_rms(data)
-                    MicStreamState["mute_until"] = time.monotonic() + 0.65
+                    with self.lock:
+                        if ep != self.epoch or self.closed:
+                            continue
+                        MicStreamState["speaking"] = True
+                        MicStreamState["playback_rms"] = _pcm16_rms(data)
+                        MicStreamState["mute_until"] = time.monotonic() + 0.65
                     s.write(data)
-                    MicStreamState["mute_until"] = time.monotonic() + 0.55
+                    with self.lock:
+                        if ep == self.epoch and not self.closed and not MicStreamState.get("barge_in_triggered"):
+                            MicStreamState["mute_until"] = time.monotonic() + 0.55
                 else:
+                    with self.lock:
+                        if ep != self.epoch or self.closed:
+                            continue
                     s.stop()
                     s.start()
                     with self.lock:
-                        if ep == self.epoch:
+                        if ep == self.epoch and not self.closed:
                             self.pending_ends = max(0, self.pending_ends - 1)
                             idle = self.pending_ends == 0
+                            if idle:
+                                MicStreamState["playback_rms"] = 0.0
+                                if not MicStreamState.get("barge_in_triggered"):
+                                    MicStreamState["mute_until"] = time.monotonic() + 0.48
+                                MicStreamState["speaking"] = False
                         else:
                             idle = False
                     if idle:
-                        MicStreamState["playback_rms"] = 0.0
-                        MicStreamState["mute_until"] = time.monotonic() + 0.48
-                        MicStreamState["speaking"] = False
                         self.on_idle()
             except Exception as e:
                 if ep != self.epoch or self.closed:

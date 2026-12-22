@@ -1396,6 +1396,7 @@ def type_text_into_ui(text: str, press_enter: bool = False, allow_notepad_redire
         if not s:
             return {"ok": False, "verified": False, "message": "No text provided to type."}
 
+        notepad_focused = False
         if allow_notepad_redirect:
             notepad_focused = _focus_notepad_if_appropriate(force=False)
             if notepad_focused and not press_enter:

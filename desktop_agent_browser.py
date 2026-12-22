@@ -480,10 +480,11 @@ def _inspect_youtube_player_state(browser_hwnd: int) -> Dict[str, Any]:
         user32 = ctypes.windll.user32
         rect = wintypes.RECT()
         if user32.GetWindowRect(browser_hwnd, ctypes.byref(rect)):
-            metrics = get_screen_metrics()
+            metrics = get_screen_metrics(prefer_active_monitor=True, target_hwnd=int(browser_hwnd or 0))
             sw, sh = metrics["width"], metrics["height"]
+            ox, oy = int(metrics.get("origin_x", 0) or 0), int(metrics.get("origin_y", 0) or 0)
             ww, wh = rect.right - rect.left, rect.bottom - rect.top
-            if abs(rect.left) <= 2 and abs(rect.top) <= 2 and ww >= sw - 4 and wh >= sh - 4:
+            if abs(rect.left - ox) <= 2 and abs(rect.top - oy) <= 2 and ww >= sw - 4 and wh >= sh - 4:
                 state["fullscreen"] = True
     except Exception:
         pass

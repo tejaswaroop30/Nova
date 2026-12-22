@@ -277,6 +277,58 @@ class TestUltraModeAndAuditFixes(unittest.TestCase):
         )
         self.assertTrue(bool(tools_files._is_protected_path(startup_file)))
 
+    def test_batch3_day_to_day_regressions(self):
+        import asyncio
+        import time
+        from unittest.mock import MagicMock, patch
+        import desktop_agent
+        import nova_action_router
+        import pc_assistant as pa
+        from permissions import permissions as perm_mgr
+
+        # 1. type_text_into_ui(..., allow_notepad_redirect=False) does not raise UnboundLocalError on short text
+        with patch.object(desktop_agent.permissions, "request_permission", return_value=True), \
+             patch.object(desktop_agent, "_focus_top_target_if_nova_focused"), \
+             patch.object(desktop_agent, "get_active_window_title", return_value="Search Box"), \
+             patch.object(desktop_agent, "_read_focused_element_text", side_effect=["", "hi", "hi"]), \
+             patch("pyautogui.write") as mock_write:
+            res_type = desktop_agent.type_text_into_ui("hi", press_enter=False, allow_notepad_redirect=False)
+        self.assertTrue(res_type["ok"], f"Unexpected failure: {res_type}")
+        mock_write.assert_called()
+
+        # 2. mic_stop() called from within self.mic_task does not cancel itself before emitting mic=off
+        emitted = []
+
+        async def _run_self_stop():
+            with patch.object(pa.ducker, "start", return_value=None), \
+                 patch.object(pa, "emit", side_effect=lambda t, **kw: emitted.append((t, kw))):
+                mgr = pa.LiveManager(None)
+                mgr.mic_on = True
+
+                async def _fake_mic():
+                    await mgr.mic_stop(manual=True)
+                    return "finished"
+
+                t = asyncio.create_task(_fake_mic())
+                mgr.mic_task = t
+                out = await t
+                self.assertEqual(out, "finished")
+                self.assertFalse(mgr.mic_on)
+                self.assertIn(("mic", {"v": "off"}), emitted)
+
+        asyncio.run(_run_self_stop())
+
+        # 3. ApprovedActionBroker clears unused once_grants_until token after execution
+        perm_mgr.once_grants_until["mouse_keyboard"] = time.monotonic() + 5.0
+        broker = nova_action_router.ApprovedActionBroker(
+            approval=lambda act: True,
+            permission_checker=lambda cat, desc: True,
+        )
+        broker.register("mouse_control", lambda **kw: {"ok": True, "verified": True})
+        res_b = broker.execute({"action": "mouse_control", "arguments": {"action": "position"}})
+        self.assertTrue(res_b["ok"])
+        self.assertNotIn("mouse_keyboard", perm_mgr.once_grants_until)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -548,6 +548,24 @@ class SkyCoreEngine:
                 steering = self._drain_steering()
                 # If steering arrived while we skipped observation for a queued batch, capture a fresh observation now
                 if skip_obs_for_batch and steering and self._grounding_engine is not None and not self._abort_evt.is_set():
+                    with self._lock:
+                        steer_takeover = self._takeover_detector
+                    if steer_takeover is not None:
+                        steer_takeover.set_suspended(True)
+                    try:
+                        allowed = self._safety_gate.permissions.request_permission(
+                            "screen_view",
+                            f"SkyCore steering observation (step {step_idx}) for '{clean_goal[:80]}'",
+                        )
+                    finally:
+                        with self._lock:
+                            if steer_takeover is not None and self._state != SkyState.PAUSED:
+                                steer_takeover.set_suspended(False)
+                    if not allowed:
+                        self.abort("Permission 'screen_view' was denied for SkyCore steering observation.")
+                        return self.snapshot()
+                    if self._abort_evt.is_set():
+                        return self.snapshot()
                     try:
                         g_obs = self._grounding_engine.observe(abort_event=self._abort_evt, prefer_uia_only=False)
                     except TypeError:
@@ -562,6 +580,12 @@ class SkyCoreEngine:
                         "prompt_summary": payload.get("prompt_summary", ""),
                         "planner_payload": payload,
                     }
+                    self._emit_overlay({
+                        "kind": "observation",
+                        "step": step_idx,
+                        "targets": payload.get("targets", []),
+                        "screen_meta": payload.get("screen_meta", {}),
+                    })
                 with self._lock:
                     hist_copy = list(self._history)
                 obs["abort_event"] = self._abort_evt

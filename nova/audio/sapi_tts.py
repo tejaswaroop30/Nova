@@ -89,20 +89,20 @@ def speak_offline_tts(text: str, voice_output: bool = True, closing: bool = Fals
         with _tts_lock:
             if epoch_id != _tts_epoch or not voice_output or closing:
                 return
-        cleanup_fn = None
-        voice = None
-        try:
             MicStreamState["barge_in_triggered"] = False
             MicStreamState["barge_in_hits"] = 0
             MicStreamState["speaking"] = True
             MicStreamState["mute_until"] = time.monotonic() + max(1.5, min(6.0, len(msg_text) * 0.065))
-
+        cleanup_fn = None
+        voice = None
+        try:
             voice, cleanup_fn, info = create_sapi_voice()
             if voice is None:
-                if not _tts_error_logged:
-                    _tts_error_logged = True
-                    if emit_callback:
-                        emit_callback("log", text=f"[Offline TTS] Unavailable ({info}). Text replies still work.")
+                with _tts_lock:
+                    if not _tts_error_logged:
+                        _tts_error_logged = True
+                        if emit_callback:
+                            emit_callback("log", text=f"[Offline TTS] Unavailable ({info}). Text replies still work.")
                 return
 
             with _tts_lock:
@@ -142,7 +142,9 @@ def speak_offline_tts(text: str, voice_output: bool = True, closing: bool = Fals
                     _sapi_voice = None
                 if epoch_id == _tts_epoch:
                     MicStreamState["speaking"] = False
-                    MicStreamState["mute_until"] = time.monotonic() + 0.35
+                    MicStreamState["barge_in_triggered"] = False
+                    if voice is not None:
+                        MicStreamState["mute_until"] = time.monotonic() + 0.35
             voice = None
             if cleanup_fn is not None:
                 try:
@@ -163,8 +165,9 @@ def stop_offline_tts() -> None:
     global _tts_epoch
     with _tts_lock:
         _tts_epoch += 1
-    MicStreamState["speaking"] = False
-    MicStreamState["mute_until"] = 0.0
+        MicStreamState["speaking"] = False
+        MicStreamState["mute_until"] = 0.0
+        MicStreamState["barge_in_triggered"] = False
 
 
 __all__ = [
