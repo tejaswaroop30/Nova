@@ -943,8 +943,10 @@ def click_element(label: str, button: str = "left", clicks: int = 1) -> Dict[str
         # If looking for YouTube/video controls on retry, gently hover near bottom-center of screen to reveal auto-hidden controls
         if attempt == 1 and prefer_vision:
             sw, sh = current_meta["screen_width"], current_meta["screen_height"]
+            ox = int(current_meta.get("origin_x", 0) or 0)
+            oy = int(current_meta.get("origin_y", 0) or 0)
             try:
-                pyautogui.moveTo(int(sw * 0.5), int(sh * 0.6), duration=0.06)
+                pyautogui.moveTo(int(ox + sw * 0.5), int(oy + sh * 0.6), duration=0.06)
                 time.sleep(0.20)
                 current_meta = capture_screen_with_metadata(max_dimension=1280, quality=72)
             except Exception:
@@ -1387,16 +1389,17 @@ def write_in_notepad(text: str, open_if_closed: bool = True, new_tab: bool = Fal
                 pass
 
 
-def type_text_into_ui(text: str, press_enter: bool = False) -> Dict[str, Any]:
+def type_text_into_ui(text: str, press_enter: bool = False, allow_notepad_redirect: bool = True) -> Dict[str, Any]:
     """Types text into the active UI element (auto-focusing open Notepad when appropriate) with UIA readback verification."""
     try:
         s = str(text)
         if not s:
             return {"ok": False, "verified": False, "message": "No text provided to type."}
 
-        notepad_focused = _focus_notepad_if_appropriate(force=False)
-        if notepad_focused and not press_enter:
-            return write_in_notepad(s, open_if_closed=False)
+        if allow_notepad_redirect:
+            notepad_focused = _focus_notepad_if_appropriate(force=False)
+            if notepad_focused and not press_enter:
+                return write_in_notepad(s, open_if_closed=False)
 
         action_desc = f"Type text: '{s[:25]}...'" if len(s) > 25 else f"Type text: '{s}'"
         if not permissions.request_permission("mouse_keyboard", action_desc):
@@ -1569,7 +1572,14 @@ def press_keyboard_hotkey(keys: str) -> Dict[str, Any]:
     try:
         key_list = [k.strip().lower() for k in re.split(r"[+, ]+", str(keys or "")) if k.strip()]
         active_tabbed = _active_non_browser_tabbed_app()
-        if active_tabbed is None:
+        fg_title = (get_active_window_title() or "").strip()
+        fg_low = fg_title.lower()
+        is_browser_or_nova = (
+            (not fg_title)
+            or any(b in fg_low for b in ("chrome", "edge", "firefox", "brave", "opera", "vivaldi", "youtube"))
+            or fg_low in ("nova", "glass nova", "program manager")
+        )
+        if active_tabbed is None and is_browser_or_nova:
             if key_list in (["ctrl", "w"], ["control", "w"], ["ctrl", "f4"]):
                 return close_browser_tab()
             if key_list in (["ctrl", "t"], ["control", "t"]):

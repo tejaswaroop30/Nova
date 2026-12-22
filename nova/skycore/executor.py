@@ -957,7 +957,7 @@ class BackgroundUIAExecutor:
                 )
             fallback_action = SkyAction(
                 action="type_text_into_ui",
-                arguments={"text": str(value or ""), "press_enter": False},
+                arguments={"text": str(value or ""), "press_enter": False, "allow_notepad_redirect": False},
                 description=description or f"Type into '{target.name}'",
                 high_risk_override=high_risk_override,
                 synthetic_target=(cx, cy),

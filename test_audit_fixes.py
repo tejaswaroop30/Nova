@@ -210,6 +210,73 @@ class TestUltraModeAndAuditFixes(unittest.TestCase):
         # 8. ui_dialogs imports QPoint
         self.assertTrue(hasattr(ui_dialogs, "QPoint"))
 
+    def test_batch2_hardening_regressions(self):
+        import os
+        from pathlib import Path
+        import time
+        from unittest.mock import patch
+        import media_ducking
+        import nova.audio.media_ducking as nova_md
+        import nova_local_knowledge
+        import nova_updater
+        import tools_files
+        from nova.skycore.providers.base import extract_json_object
+        from nova.tools.app_launcher import open_app as _open_app
+        from nova.tools.input_control import mouse_control as _mouse_control
+        from nova.tools.window_control import app_control as _app_control
+        from nova.workflows import ipc as wf_ipc
+
+        # 1. Single shared MediaDucker singleton
+        self.assertIs(media_ducking.ducker, nova_md.ducker)
+
+        # 2. extract_json_object handles nested backticks in JSON string value
+        raw_nested = '```json\n{"action": "write_in_notepad", "arguments": {"text": "```python\\nprint(1)\\n```"}}\n```'
+        parsed, err = extract_json_object(raw_nested)
+        self.assertIsNone(err)
+        self.assertEqual(parsed["action"], "write_in_notepad")
+        self.assertIn("```python", parsed["arguments"]["text"])
+
+        # 3. _select_installer_asset prefers Source ZIP for source-mode installs
+        payload = {
+            "assets": [
+                {
+                    "name": "Nova-Setup-2.2.0.exe",
+                    "size": 1000,
+                    "browser_download_url": "https://github.com/tejaswaroop30/Nova/releases/download/v2.2.0/Nova-Setup-2.2.0.exe",
+                },
+                {
+                    "name": "Nova-Windows-Source-Launcher.zip",
+                    "size": 500,
+                    "browser_download_url": "https://github.com/tejaswaroop30/Nova/releases/download/v2.2.0/Nova-Windows-Source-Launcher.zip",
+                },
+            ]
+        }
+        name, _, _, _ = nova_updater._select_installer_asset(payload, "")
+        self.assertEqual(name, "Nova-Windows-Source-Launcher.zip")
+
+        # 4. app_control rejects kill without force=True & invalid args fail cleanly without crashing
+        self.assertFalse(_app_control("kill", "notepad")["ok"])
+        self.assertFalse(_mouse_control(None)["ok"])
+        self.assertFalse(_open_app(None)["ok"])
+        self.assertFalse(nova_local_knowledge.run_safe_python("1+1", timeout_seconds="bad")["ok"])
+
+        # 5. Workflow IPC fails closed immediately when _emit_fn is None
+        prev_cb = wf_ipc._emit_fn
+        wf_ipc.set_emit_callback(None)
+        try:
+            t0 = time.monotonic()
+            self.assertFalse(wf_ipc._request_step_approval_from_ui(1, 1, "open_app", {"app": "notepad"}, "Open"))
+            self.assertLess(time.monotonic() - t0, 1.0)
+        finally:
+            wf_ipc.set_emit_callback(prev_cb)
+
+        # 6. Windows Startup folder is protected
+        startup_file = (
+            Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+            / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup" / "evil.bat"
+        )
+        self.assertTrue(bool(tools_files._is_protected_path(startup_file)))
+
 
 if __name__ == "__main__":
     unittest.main()

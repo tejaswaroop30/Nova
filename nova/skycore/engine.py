@@ -481,7 +481,8 @@ class SkyCoreEngine:
                 # Upgrade #4: Skip redundant screenshot/UIA observation when planner already has a validated
                 # direct follow-up step queued from a multi-step batch (flushed on failure or steering).
                 skip_obs_for_batch = (
-                    observer is None
+                    step_idx > 1
+                    and observer is None
                     and bool(getattr(planner, "has_pending_batch", False))
                     and not prev_failed_now
                     and not has_steering_now
@@ -598,7 +599,7 @@ class SkyCoreEngine:
                 )
                 # Fix #1 & #16: Scale planner click_mouse/move_mouse image-space coords -> physical screen pixels
                 # when a 1024px downscaled screenshot was sent, and populate synthetic_target for takeover detection.
-                if (not use_grounded_uia) and proposed.action in ("click_mouse", "move_mouse"):
+                if (not use_grounded_uia) and proposed.action in ("click_mouse", "mouse_control"):
                     _pargs = dict(proposed.arguments or {})
                     if "x" in _pargs and "y" in _pargs:
                         try:
@@ -610,12 +611,12 @@ class SkyCoreEngine:
                             _ih = int(_smeta.get("image_height") or 0)
                             _sw = int(_smeta.get("screen_width") or 0)
                             _sh = int(_smeta.get("screen_height") or 0)
-                            _ox = int(_smeta.get("origin_x") or 0)
-                            _oy = int(_smeta.get("origin_y") or 0)
+                            _is_uia_only = bool(_smeta.get("uia_only"))
                             _changed_args = False
                             if (
-                                _iw > 0 and _ih > 0 and _sw > 0 and _sh > 0
-                                and (_iw != _sw or _ih != _sh or _ox != 0 or _oy != 0)
+                                (not _is_uia_only)
+                                and _iw > 0 and _ih > 0 and _sw > 0 and _sh > 0
+                                and (_iw != _sw or _ih != _sh)
                                 and (0 <= _px <= _iw and 0 <= _py <= _ih)
                             ):
                                 from nova.desktop.click.coordinate import image_pixels_to_screen_coords

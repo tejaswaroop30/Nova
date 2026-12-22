@@ -136,6 +136,12 @@ def _is_protected_path(p: Path) -> str:
     state_dir_low = str((Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming")) / "PC_Complete_Assistant").resolve()).lower().rstrip("\\/")
     if low == state_dir_low or low.startswith(state_dir_low + "\\"):
         return f"Refusing operation inside Nova private state directory '{resolved}'."
+    startup_dir_low = str(
+        (Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+         / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup").resolve()
+    ).lower().rstrip("\\/")
+    if low == startup_dir_low or low.startswith(startup_dir_low + "\\"):
+        return f"Refusing operation inside Windows Startup directory '{resolved}'."
     if low == app_root_low or low.startswith(app_root_low + "\\"):
         return f"Refusing operation inside Nova application directory '{resolved}'."
     if low in protected_roots:
@@ -166,6 +172,9 @@ def list_folder(path: str = "downloads"):
         return _err("Document access permission was denied.", permission_denied=True)
     try:
         p = _resolve_path(path)
+        prot = _is_protected_path(p)
+        if prot:
+            return _err(prot)
         if not p.is_dir():
             return _err(f"That folder does not exist: {p}")
         items = []
@@ -293,6 +302,8 @@ def write_text_file(filename: str, text: str):
         if not clean_name or clean_name in (".", ".."):
             return _err("Invalid filename.")
         p = WORKSPACE / clean_name
+        if p.is_symlink() or not p.resolve().is_relative_to(WORKSPACE.resolve()):
+            return _err("Refusing to write through a symlink or outside the workspace.")
         p.write_text(str(text), encoding="utf-8")
         return _ok(f"Wrote {p.name}.", path=str(p))
     except Exception as e:
@@ -307,6 +318,8 @@ def read_text_file(filename: str):
         if not clean_name or clean_name in (".", ".."):
             return _err("Invalid filename.")
         p = WORKSPACE / clean_name
+        if p.is_symlink() or not p.resolve().is_relative_to(WORKSPACE.resolve()):
+            return _err("Refusing to read through a symlink or outside the workspace.")
         if not p.is_file():
             return _err(f"File '{clean_name}' was not found.")
         if p.stat().st_size > 2 * 1024 * 1024:

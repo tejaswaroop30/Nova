@@ -27,7 +27,7 @@ ACTION_SCHEMAS: dict[str, dict[str, Any]] = {
     "skip_youtube_ad": {"required": [], "optional": [], "permission": "mouse_keyboard"},
     "close_browser_tab": {"required": [], "optional": ["target"], "permission": "mouse_keyboard"},
     "control_youtube_video": {"required": ["action"], "optional": ["timestamp", "seconds"], "permission": "mouse_keyboard"},
-    "type_text_into_ui": {"required": ["text"], "optional": ["press_enter"], "permission": "mouse_keyboard"},
+    "type_text_into_ui": {"required": ["text"], "optional": ["press_enter", "allow_notepad_redirect"], "permission": "mouse_keyboard"},
     "press_keyboard_hotkey": {"required": ["keys"], "optional": [], "permission": "mouse_keyboard"},
     "scroll_desktop": {"required": ["direction"], "optional": ["amount"], "permission": "mouse_keyboard"},
     "create_folder": {"required": ["path"], "optional": [], "permission": "file_modify"},

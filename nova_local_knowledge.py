@@ -361,6 +361,8 @@ def local_knowledge_control(action: str = "list", path: str = "", query: str = "
             return _err("Document access permission was denied.", permission_denied=True)
         return knowledge_store.reindex()
     if act in ("clear", "clear_all", "reset"):
+        if not _check_perm("document_access", "Clear all indexed local knowledge folders"):
+            return _err("Document access permission was denied.", permission_denied=True)
         return knowledge_store.clear()
     if act in ("search", "query", "find"):
         if not query:
@@ -381,6 +383,10 @@ def search_local_files(query: str, folder: str = "documents", max_results: int =
     if not q:
         return _err("Please provide a filename or keyword to search for.")
     root = _resolve_path(folder or "documents")
+    from tools_files import _is_protected_path
+    prot = _is_protected_path(root) or _is_forbidden_index_root(root)
+    if prot:
+        return _err(prot)
     if not root.is_dir():
         return _err(f"Search folder does not exist: {root}")
     if not _check_perm("document_access", f"Search local files for '{query}' in '{root}'"):
@@ -692,7 +698,10 @@ def run_safe_python(code: str, timeout_seconds: float = 2.0) -> Dict[str, Any]:
     if len(src) > 4000:
         return _err("Code snippet is too long (max 4000 characters).")
 
-    clamped_timeout = max(0.2, min(5.0, float(timeout_seconds)))
+    try:
+        clamped_timeout = max(0.2, min(5.0, float(timeout_seconds)))
+    except (TypeError, ValueError):
+        return _err("Invalid timeout_seconds value.")
 
     import multiprocessing
     import queue as _queue

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import re
 import subprocess
 import time
 
@@ -167,7 +168,7 @@ def _find_matching_app_pids(exe: str, app_clean: str) -> list:
             if not p_name or p_name in _PROTECTED_PROCESSES or pid == my_pid:
                 continue
             p_stem = p_name[:-4] if p_name.endswith(".exe") else p_name
-            if p_name == exe_l or p_stem == app_l or (len(app_l) >= 4 and app_l in p_stem):
+            if (exe_l and p_name == exe_l) or (app_l and p_stem == app_l):
                 pids.append(pid)
     except Exception:
         pass
@@ -388,7 +389,8 @@ def app_control(action: str, app: str, force: bool = False):
     if a in ("open", "start", "launch"):
         return open_app_fn(app)
     if a in ("force_close", "force close", "kill"):
-        force = True
+        if not force:
+            return _err("Force-killing processes is restricted; use graceful 'close' instead.")
         a = "close"
     try:
         if a in ("close", "stop", "quit", "exit", "close_tab", "close tab"):
@@ -396,7 +398,7 @@ def app_control(action: str, app: str, force: bool = False):
             # If the user asked to close a browser tab (e.g. "YouTube tab", "YouTube", "new tab", "tab")
             if (
                 "tab" in a
-                or "tab" in app_clean
+                or bool(re.search(r"\btab\b", app_clean))
                 or app_clean in ("youtube", "the youtube", "youtube video", "youtube song", "new")
             ):
                 from desktop_agent import close_browser_tab

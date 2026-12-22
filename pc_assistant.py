@@ -2144,8 +2144,10 @@ class LiveManager:
                         self._sapi_voice = None
                     if epoch_id == self._tts_epoch:
                         _mic_stream_state["speaking"] = False
+                        _mic_stream_state["barge_in_triggered"] = False
                         self.voice_state.set_speaking(False)
-                        _mic_stream_state["mute_until"] = time.monotonic() + 0.35
+                        if voice is not None:
+                            _mic_stream_state["mute_until"] = time.monotonic() + 0.35
                 voice = None
                 if cleanup_fn is not None:
                     try:
@@ -3061,6 +3063,20 @@ class LiveManager:
                 await asyncio.gather(task, return_exceptions=True)
             self.mic_on = False
             _mic_stream_state["active"] = False
+            _mic_stream_state["barge_in_triggered"] = False
+            # Reset stale OVL / offline Vosk buffers so pre-stop audio never leaks into the next session
+            if hasattr(self, "_owner_live_buf") and self._owner_live_buf is not None:
+                self._owner_live_buf.clear()
+            self._owner_live_verified_until = 0.0
+            self._owner_live_reject_until = 0.0
+            if hasattr(self, "_offline_utterance_pcm") and self._offline_utterance_pcm is not None:
+                self._offline_utterance_pcm.clear()
+            self._offline_partial = ""
+            try:
+                if getattr(self, "_offline_vosk_rec", None) is not None:
+                    self._offline_vosk_rec.Reset()
+            except Exception:
+                pass
             ducker.set_listening(False)
             self.voice_state.set_mic_listening(False, manual=manual)
             emit("mic", v="off")
@@ -3082,6 +3098,7 @@ class LiveManager:
         now = time.monotonic()
         raw_input_pcm = data
         is_speech_frame = False
+        is_voiced_frame = False
         if not _mic_stream_state.get("barge_in_triggered") and (
             (self._wake_greet_until and now < self._wake_greet_until)
             or _is_mic_muted_for_echo()
@@ -3103,9 +3120,15 @@ class LiveManager:
             if _mic_stream_state.get("auto_nearest"):
                 target_gate = max(85.0, min(480.0, ambient * 2.2 + 75.0))
                 if abs(target_gate - nova_audio.MIC_NOISE_GATE_RMS) >= 12.0:
-                    nova_audio.MIC_NOISE_GATE_RMS = round(target_gate, 1)
-                    MIC_NOISE_GATE_RMS = nova_audio.MIC_NOISE_GATE_RMS
-                    _mic_stream_state["sensitivity"] = _gate_rms_to_sensitivity(nova_audio.MIC_NOISE_GATE_RMS)
+                    new_gate = round(target_gate, 1)
+                    nova_audio.MIC_NOISE_GATE_RMS = new_gate
+                    MIC_NOISE_GATE_RMS = new_gate
+                    try:
+                        import nova.audio.sensitivity as _sens_mod
+                        _sens_mod.MIC_NOISE_GATE_RMS = new_gate
+                    except Exception:
+                        pass
+                    _mic_stream_state["sensitivity"] = _gate_rms_to_sensitivity(new_gate)
 
             if (now - float(_mic_stream_state.get("last_level_emit_ts", 0.0) or 0.0)) >= 0.06:
                 _mic_stream_state["last_level_emit_ts"] = now
@@ -3120,6 +3143,7 @@ class LiveManager:
 
             if rms >= nova_audio.MIC_NOISE_GATE_RMS:
                 is_speech_frame = True
+                is_voiced_frame = True
                 _mic_stream_state["voice_hangover_until"] = now + 0.65
                 _mic_stream_state["silent_frames_sent"] = 0
             elif now < float(_mic_stream_state.get("voice_hangover_until", 0.0) or 0.0):
@@ -3167,7 +3191,8 @@ class LiveManager:
                         self._owner_live_verified_until = post_now + 2.5
                         data = chunk_bytes
                     else:
-                        self._owner_live_reject_until = post_now + 0.85
+                        if vres.reason not in ("audio_too_quiet", "insufficient_speech"):
+                            self._owner_live_reject_until = post_now + 0.85
                         return
                 else:
                     if live_buf:
@@ -3179,7 +3204,7 @@ class LiveManager:
                     live_buf.clear()
                     return
                 if now >= verified_until:
-                    if len(live_buf) < 48000:
+                    if is_voiced_frame and len(live_buf) < 48000:
                         live_buf.extend(raw_input_pcm)
                     if len(live_buf) < int(16000 * 0.65) * 2:
                         return
@@ -3194,7 +3219,8 @@ class LiveManager:
                     live_buf.clear()
                     post_now = time.monotonic()
                     if not vres.accepted:
-                        self._owner_live_reject_until = post_now + 0.85
+                        if vres.reason not in ("audio_too_quiet", "insufficient_speech"):
+                            self._owner_live_reject_until = post_now + 0.85
                         emit(
                             "log",
                             text=(
@@ -3305,6 +3331,20 @@ class LiveManager:
         finally:
             self.mic_on = False
             _mic_stream_state["active"] = False
+            _mic_stream_state["barge_in_triggered"] = False
+            # Reset stale OVL / offline Vosk buffers so pre-stop audio never leaks into the next session
+            if hasattr(self, "_owner_live_buf") and self._owner_live_buf is not None:
+                self._owner_live_buf.clear()
+            self._owner_live_verified_until = 0.0
+            self._owner_live_reject_until = 0.0
+            if hasattr(self, "_offline_utterance_pcm") and self._offline_utterance_pcm is not None:
+                self._offline_utterance_pcm.clear()
+            self._offline_partial = ""
+            try:
+                if getattr(self, "_offline_vosk_rec", None) is not None:
+                    self._offline_vosk_rec.Reset()
+            except Exception:
+                pass
             ducker.set_listening(False)
 
     async def reminder_loop(self):

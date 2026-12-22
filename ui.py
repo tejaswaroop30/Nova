@@ -2387,6 +2387,11 @@ class Nova(QMainWindow):
         }) + '\n').encode('utf-8'))
         for data in self._pending: self.process.write(data)
         self._pending.clear()
+        if hasattr(self, '_refresh_skycore_settings'):
+            try:
+                self._refresh_skycore_settings()
+            except Exception:
+                pass
     def shutdown_backend(self):
         """Ask the backend to close its session, mic and speaker; force-stop it only if it does not exit."""
         if self.process.state() == QProcess.NotRunning: return
@@ -3635,6 +3640,13 @@ class Nova(QMainWindow):
             self._save_chat_history()
             self.open_chat_page()
 
+        prev_sel = getattr(self, '_active_region_selector', None)
+        if prev_sel is not None:
+            try:
+                prev_sel.close()
+                prev_sel.deleteLater()
+            except Exception:
+                pass
         self._active_region_selector = self.screen_pointing_service.select_and_explain(q, _on_point_result)
 
     # -- Feature 3: Guided Walkthroughs (manual Next / Back / Pause / Stop, guidance only)

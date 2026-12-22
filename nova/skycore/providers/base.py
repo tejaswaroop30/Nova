@@ -272,8 +272,8 @@ def extract_json_object(raw_text: str) -> Tuple[Optional[Dict[str, Any]], Option
     if not txt:
         return None, "Model returned an empty response when JSON was required."
 
-    # Strip ```json ... ``` fences if present
-    fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", txt, flags=re.DOTALL | re.IGNORECASE)
+    # Strip ```json ... ``` fences if present (greedy so nested backticks inside string values don't truncate JSON)
+    fence_match = re.search(r"```(?:json)?\s*(\{.*\})\s*```", txt, flags=re.DOTALL | re.IGNORECASE)
     candidate = fence_match.group(1).strip() if fence_match else txt
 
     if not candidate.startswith("{"):

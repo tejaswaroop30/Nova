@@ -261,11 +261,16 @@ def is_supported_update_asset_name(name: str) -> bool:
 
 
 def _select_installer_asset(payload: dict[str, Any], notes: str) -> tuple[str, int, str, str]:
-    """Find the official Windows installer (.exe) or Source+Launcher (.zip) asset in a release payload."""
+    """Find the official Windows installer (.exe) or Source+Launcher (.zip) asset in a release payload.
+
+    Frozen (.exe) installs prefer the Inno Setup .exe installer; source/launcher installs
+    prefer the Source+Launcher .zip archive when available and fall back to .exe otherwise.
+    """
     assets = payload.get("assets")
     if not isinstance(assets, list):
         return "", 0, "", ""
-    zip_fallback: tuple[str, int, str, str] | None = None
+    exe_candidate: tuple[str, int, str, str] | None = None
+    zip_candidate: tuple[str, int, str, str] | None = None
     for item in assets:
         if not isinstance(item, dict):
             continue
@@ -282,13 +287,13 @@ def _select_installer_asset(payload: dict[str, Any], notes: str) -> tuple[str, i
         except (TypeError, ValueError):
             size = 0
         digest = _normalize_sha256_digest(item.get("digest")) or _extract_body_sha256(notes, asset_name=name)
-        if is_exe:
-            return name, size, dl_url, digest
-        if zip_fallback is None:
-            zip_fallback = (name, size, dl_url, digest)
-    if zip_fallback is not None and not getattr(sys, "frozen", False):
-        return zip_fallback
-    return "", 0, "", ""
+        if is_exe and exe_candidate is None:
+            exe_candidate = (name, size, dl_url, digest)
+        elif is_zip and zip_candidate is None:
+            zip_candidate = (name, size, dl_url, digest)
+    if getattr(sys, "frozen", False):
+        return exe_candidate or ("", 0, "", "")
+    return zip_candidate or exe_candidate or ("", 0, "", "")
 
 
 @dataclass(frozen=True)

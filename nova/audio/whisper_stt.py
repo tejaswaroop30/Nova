@@ -381,6 +381,7 @@ class FasterWhisperEngine:
                         return True
                 except Exception as e:
                     self._load_error = f"ct2={ct2_err}; onnx={e}"
+                    self._last_load_fail_ts = time.monotonic()
                     return False
 
             self._load_error = ct2_err or f"No local Whisper model found in {self.model_dir} or {self.onnx_model_dir}"

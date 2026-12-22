@@ -97,7 +97,9 @@ def mouse_control(
     amount: int = 0,
 ):
     global _last_mouse_move_ts
-    a = action.lower().strip().replace("-", "_").replace(" ", "_")
+    a = str(action or "").lower().strip().replace("-", "_").replace(" ", "_")
+    if not a:
+        return _err("Mouse control action is required.")
     if a != "position" and not _check_perm("mouse_keyboard", f"Mouse control: '{action}'"):
         return _err("Mouse and keyboard permission was denied.", permission_denied=True)
     try:

@@ -489,7 +489,9 @@ def _resolve_known_app_exe(exe_name: str) -> str:
 
 def open_app(app: str, new_window: bool = False):
     _ensure_explorer_shell_running()
-    a = app.lower().strip()
+    a = str(app or "").lower().strip()
+    if not a:
+        return _err("Application name is required.")
 
     # If called with a safe file name or document (e.g. "data.csv", "notes.md", "machine learning pdf"), open the file!
     if any(a.endswith(ext) for ext in _SAFE_OPEN_EXTS) or any(

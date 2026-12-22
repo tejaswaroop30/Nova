@@ -46,6 +46,8 @@ def _request_step_approval_from_ui(step_index: int, total_steps: int, action_nam
     Returns:
         True if approved, False if denied or timed out
     """
+    if _emit_fn is None:
+        return False
     req_id = uuid.uuid4().hex[:8]
     ev = threading.Event()
     with _pending_step_approvals_lock:
