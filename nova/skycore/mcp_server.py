@@ -563,17 +563,23 @@ def main(argv: Optional[list[str]] = None) -> int:
         )
         return 1
 
-    import pc_assistant as pa
+    # Isolate MCP JSON-RPC stdio stream from pc_assistant IPC emit() lines on sys.stdout.
+    real_stdout = sys.stdout
+    sys.stdout = sys.stderr
+    try:
+        import pc_assistant as pa
 
-    server = SkyCoreMCPServer(
-        safety_gate=pa.skycore_safety_gate,
-        config=cfg,
-        skycore_engine=pa.skycore_engine,
-        grounding_engine=pa.skycore_grounding,
-        provider_registry=pa.skycore_provider_registry,
-        orchestrator=pa.skycore_orchestrator,
-    )
-    return server.serve_stdio()
+        server = SkyCoreMCPServer(
+            safety_gate=pa.skycore_safety_gate,
+            config=cfg,
+            skycore_engine=pa.skycore_engine,
+            grounding_engine=pa.skycore_grounding,
+            provider_registry=pa.skycore_provider_registry,
+            orchestrator=pa.skycore_orchestrator,
+        )
+        return server.serve_stdio(stdout=real_stdout)
+    finally:
+        sys.stdout = real_stdout
 
 
 if __name__ == "__main__":

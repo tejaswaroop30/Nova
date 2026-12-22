@@ -75,8 +75,6 @@ HIDDEN_IMPORTS = [
     "nova.audio.owner_voice_lock",
     "nova.audio.gemini_stt",
     "nova.audio.whisper_stt",
-    "faster_whisper",
-    "ctranslate2",
     "onnxruntime",
     "nova_onboarding",
     "nova_spotlight",
@@ -115,6 +113,11 @@ COLLECT_DATA = [
 ]
 
 # Optional Faster-Whisper packages — collected automatically only when installed in the build environment
+OPTIONAL_HIDDEN_IMPORTS = [
+    "faster_whisper",
+    "ctranslate2",
+]
+
 OPTIONAL_COLLECT_BINARIES = [
     "ctranslate2",
 ]
@@ -158,9 +161,12 @@ def build_command() -> list[str]:
     ]
     for entry in collect_data_entries():
         cmd.extend(["--add-data", entry])
+    import importlib.util
     for mod in HIDDEN_IMPORTS:
         cmd.extend(["--hidden-import", mod])
-    import importlib.util
+    for mod in OPTIONAL_HIDDEN_IMPORTS:
+        if importlib.util.find_spec(mod) is not None:
+            cmd.extend(["--hidden-import", mod])
     for pkg in COLLECT_BINARIES:
         cmd.extend(["--collect-binaries", pkg])
     for pkg in OPTIONAL_COLLECT_BINARIES:

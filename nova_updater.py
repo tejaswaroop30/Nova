@@ -34,7 +34,7 @@ GITHUB_OWNER = "tejaswaroop30"
 GITHUB_REPO = "Nova"
 OFFICIAL_REPO_PREFIX = f"/{GITHUB_OWNER.lower()}/{GITHUB_REPO.lower()}/"
 RELEASES_API_URL = f"https://api.github.com/repos/{GITHUB_OWNER}/{GITHUB_REPO}/releases/latest"
-RELEASES_LIST_API_URL = f"https://api.github.com/repos/{GITHUB_OWNER}/{GITHUB_REPO}/releases?per_page=15"
+RELEASES_LIST_API_URL = f"https://api.github.com/repos/{GITHUB_OWNER}/{GITHUB_REPO}/releases?per_page=8"
 RELEASES_PAGE_URL = f"https://github.com/{GITHUB_OWNER}/{GITHUB_REPO}/releases"
 
 _TRUSTED_REDIRECT_HOSTS = frozenset({
@@ -448,7 +448,8 @@ def check_for_updates(
             },
         )
         with urlopen(req, timeout=to) as resp:
-            return resp.read(262144)
+            max_bytes = 2 * 1024 * 1024 if "/releases?" in url else 262144
+            return resp.read(max_bytes)
 
     api_url = RELEASES_LIST_API_URL if _is_prerelease_version(current_version) else RELEASES_API_URL
     fetch_fn = fetcher or _default_fetch

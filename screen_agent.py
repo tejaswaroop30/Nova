@@ -716,7 +716,10 @@ def query_vision_json(
     if is_offline_mode():
         return None
     import json, re
-    client = get_client()
+    try:
+        client = get_client()
+    except Exception:
+        return None
     models = get_vision_models()
     for model_name in models:
         try:

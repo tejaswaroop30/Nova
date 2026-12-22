@@ -3018,9 +3018,9 @@ class Nova(QMainWindow):
                             status_lbl.setText(f'Phrase {idx + 1} captured! Click Record Phrase for the next one.')
                             rec_btn.setEnabled(True)
                             state_box['recording'] = False
-                        QTimer.singleShot(0, _on_next)
+                        QTimer.singleShot(0, dlg, _on_next)
                     else:
-                        QTimer.singleShot(0, lambda: (not state_box['closed']) and status_lbl.setText('Generating local speaker embedding...'))
+                        QTimer.singleShot(0, dlg, lambda: (not state_box['closed']) and status_lbl.setText('Generating local speaker embedding...'))
                         res = ovl.enroll_samples(list(samples), sample_rate=DEFAULT_SAMPLE_RATE)
                         def _on_done():
                             state_box['recording'] = False
@@ -3036,7 +3036,7 @@ class Nova(QMainWindow):
                                 phrase_lbl.setText(f'"{ENROLLMENT_PHRASES[0]}"')
                                 status_lbl.setText(f'Enrollment retry needed: {res.message}')
                                 rec_btn.setEnabled(True)
-                        QTimer.singleShot(0, _on_done)
+                        QTimer.singleShot(0, dlg, _on_done)
                 except Exception as exc:
                     err_msg = str(exc)
                     def _on_err():
@@ -3045,7 +3045,7 @@ class Nova(QMainWindow):
                             return
                         status_lbl.setText(f'Recording failed: {err_msg}')
                         rec_btn.setEnabled(True)
-                    QTimer.singleShot(0, _on_err)
+                    QTimer.singleShot(0, dlg, _on_err)
 
             threading.Thread(target=_worker, daemon=True, name='nova-ovl-enroll').start()
 

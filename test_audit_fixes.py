@@ -132,6 +132,84 @@ class TestUltraModeAndAuditFixes(unittest.TestCase):
         reqs = (root / "requirements.txt").read_text(encoding="utf-8").lower()
         self.assertIn("onnxruntime", reqs)
 
+    def test_batch1_critical_and_high_regressions(self):
+        from unittest.mock import patch
+        import build_exe
+        import pc_assistant
+        import screen_agent
+        import ui_dialogs
+        from nova.skycore import executor as sc_exec, grounding as sc_ground
+        from nova.tools import schemas as tool_schemas, web_control
+        from nova.workflows.player import WorkflowPlayer
+        from nova.workflows.recorder import WorkflowRecorder
+
+        # 1. collections imported in pc_assistant
+        self.assertTrue(hasattr(pc_assistant, "collections"))
+
+        # 2. nova.tools.schemas includes skycore_control & Ultra Mode instructions
+        schema_names = {d.name for t in tool_schemas.TOOL_DEFS for d in t.function_declarations}
+        self.assertIn("skycore_control", schema_names)
+        self.assertIn("Ultra Mode", tool_schemas.SYSTEM)
+
+        # 3. UIA NULL pointer (bool==False) ignored & COM BOOL 0/1 handled
+        class _NullPtr:
+            def __bool__(self):
+                return False
+
+        class _FakeElem:
+            CurrentIsEnabled = 0
+            CurrentIsOffscreen = 0
+
+            def GetCurrentPattern(self, pid):
+                return _NullPtr()
+
+        self.assertEqual(sc_ground._probe_uia_patterns(_FakeElem()), frozenset())
+        alive, reason = sc_exec._is_uia_element_alive(_FakeElem())
+        self.assertFalse(alive)
+        self.assertIn("disabled", reason.lower())
+
+        class _OffscreenElem:
+            CurrentIsEnabled = 1
+            CurrentIsOffscreen = 1
+
+        alive2, reason2 = sc_exec._is_uia_element_alive(_OffscreenElem())
+        self.assertFalse(alive2)
+        self.assertIn("offscreen", reason2.lower())
+
+        # 4. Web tools respect Strict Offline Mode and reject control chars
+        with patch.object(screen_agent, "is_offline_mode", return_value=True):
+            self.assertFalse(web_control.open_url("https://example.com")["ok"])
+            self.assertFalse(web_control.play_youtube("music")["ok"])
+        with patch.object(screen_agent, "is_offline_mode", return_value=False):
+            self.assertFalse(web_control.open_url("java\tscript:alert(1)")["ok"])
+
+        # 5. WorkflowRecorder & WorkflowPlayer normalize app_name -> app in stored & executed args
+        rec = WorkflowRecorder()
+        rec.start()
+        rec.record("open_app", {"app_name": "notepad"}, "Open Notepad")
+        wf = rec.stop("Test Normalize")
+        self.assertEqual(wf.steps[0].arguments, {"app": "notepad"})
+        seen_exec = []
+        player = WorkflowPlayer(
+            action_executor=lambda act, args: (seen_exec.append((act, args)) or {"ok": True}),
+            confirm_step=lambda idx, step: True,
+        )
+        res = player.play(wf)
+        self.assertTrue(res["ok"])
+        self.assertEqual(seen_exec, [("open_app", {"app": "notepad"})])
+
+        # 6. query_vision_json returns None instead of raising ValueError when API key is missing
+        with patch.object(screen_agent, "is_offline_mode", return_value=False), \
+             patch.object(screen_agent, "get_client", side_effect=ValueError("GEMINI_API_KEY missing")):
+            self.assertIsNone(screen_agent.query_vision_json(["hi"], "sys"))
+
+        # 7. build_exe HIDDEN_IMPORTS does not force optional faster_whisper/ctranslate2
+        self.assertNotIn("faster_whisper", build_exe.HIDDEN_IMPORTS)
+        self.assertNotIn("ctranslate2", build_exe.HIDDEN_IMPORTS)
+
+        # 8. ui_dialogs imports QPoint
+        self.assertTrue(hasattr(ui_dialogs, "QPoint"))
+
 
 if __name__ == "__main__":
     unittest.main()

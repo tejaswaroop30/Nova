@@ -598,7 +598,7 @@ def _probe_uia_patterns(element: Any) -> FrozenSet[str]:
     for pat_name, pat_id in UIA_PATTERN_IDS.items():
         try:
             pat = element.GetCurrentPattern(pat_id)
-            if pat is not None:
+            if pat:
                 found.add(pat_name)
         except Exception:
             continue
@@ -644,7 +644,7 @@ def _discover_via_cache_request(
             ctype = int(getattr(node, "CachedControlType", 0) or 0)
             if ctype not in _UIA_CONTROL_TYPES:
                 continue
-            if getattr(node, "CachedIsOffscreen", False) or getattr(node, "CachedIsEnabled", True) is False:
+            if bool(getattr(node, "CachedIsOffscreen", False)) or not bool(getattr(node, "CachedIsEnabled", True)):
                 continue
             r = node.CachedBoundingRectangle
             rect = BoundingRect(int(r.left), int(r.top), int(r.right), int(r.bottom))
@@ -733,7 +733,11 @@ def _default_discover_uia_targets(
             visited += 1
             try:
                 ctype = int(getattr(node, "CurrentControlType", 0) or 0)
-                if ctype in _UIA_CONTROL_TYPES and not getattr(node, "CurrentIsOffscreen", False):
+                if (
+                    ctype in _UIA_CONTROL_TYPES
+                    and not bool(getattr(node, "CurrentIsOffscreen", False))
+                    and bool(getattr(node, "CurrentIsEnabled", True))
+                ):
                     r = node.CurrentBoundingRectangle
                     rect = BoundingRect(int(r.left), int(r.top), int(r.right), int(r.bottom))
                     if (

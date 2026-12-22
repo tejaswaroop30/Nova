@@ -64,7 +64,7 @@ class WorkflowRecorder:
             ok_val, val_reason = validate_proposed_action({"action": action, "arguments": val_args})
             if not ok_val:
                 raise ValueError(f"Workflow step rejected by action schema: {val_reason}")
-            self._steps.append(WorkflowStep(action, dict(arguments), description, time.time()))
+            self._steps.append(WorkflowStep(action, dict(val_args), description, time.time()))
 
     def stop(self, name: str) -> Workflow:
         with self._lock:

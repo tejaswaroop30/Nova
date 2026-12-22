@@ -114,7 +114,7 @@ def _query_pattern_interface(element: Any, pattern_name: str, uia_module: Any = 
         raw_pat = element.GetCurrentPattern(pat_id)
     except Exception:
         return None
-    if raw_pat is None:
+    if not raw_pat:
         return None
     # If the pattern already exposes the Python method directly (e.g., mock/test double), return as-is
     iface_name = _PATTERN_INTERFACE_NAMES.get(pattern_name, "")
@@ -134,10 +134,10 @@ def _is_uia_element_alive(element: Any) -> Tuple[bool, str]:
         return False, "Missing UIA element reference."
     try:
         enabled = getattr(element, "CurrentIsEnabled", True)
-        if enabled is False:
+        if enabled is not None and not bool(enabled):
             return False, "Target UIA element is disabled."
         offscreen = getattr(element, "CurrentIsOffscreen", False)
-        if offscreen is True:
+        if bool(offscreen):
             return False, "Target UIA element is offscreen or hidden."
         rect = getattr(element, "CurrentBoundingRectangle", None)
         if rect is not None:

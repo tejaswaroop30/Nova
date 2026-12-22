@@ -47,7 +47,7 @@ class WorkflowPlayer:
             if self._cancelled.is_set():
                 return {"ok": False, "cancelled": True, "completed": len(results), "results": results}
             try:
-                result = self.action_executor(step.action, dict(step.arguments))
+                result = self.action_executor(step.action, dict(val_args))
                 verified = self.verify_step(index, step, result) if self.verify_step else None
                 results.append({"step": index, "result": result, "verified": verified})
                 if verified is False:

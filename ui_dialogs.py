@@ -6,7 +6,7 @@ import random
 import threading
 import time
 
-from PySide6.QtCore import Qt, QPointF, QRectF, QTimer, Signal
+from PySide6.QtCore import Qt, QPoint, QPointF, QRectF, QTimer, Signal
 from PySide6.QtGui import QColor as C, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QCheckBox, QDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit,

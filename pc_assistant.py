@@ -7,7 +7,7 @@ Protocol (all UTF-8, one item per line):
                                  {"cmd":"perm_response",...} | {"cmd":"perm_revoke",...} | {"cmd":"gesture_control",...}
   backend -> UI (stdout):        lines starting with @@NOVA@@ followed by a JSON event
 """
-import os, sys, asyncio, socket, json, threading, uuid, time, queue
+import os, sys, asyncio, socket, json, threading, uuid, time, queue, collections
 from pathlib import Path
 
 for _s in (sys.stdout, sys.stderr):
@@ -419,10 +419,11 @@ def _ipc_perm_callback(category: str, action_desc: str, details: dict) -> str:
 
     emit("state", v="waiting_approval")
     emit("perm_request", id=req_id, category=category, desc=action_desc, details=details or {})
-    _wait_for_perm_with_voice(req_id, category, ev, timeout=90.0)
-
-    with _pending_perms_lock:
-        entry = _pending_perms.pop(req_id, {})
+    try:
+        _wait_for_perm_with_voice(req_id, category, ev, timeout=90.0)
+    finally:
+        with _pending_perms_lock:
+            entry = _pending_perms.pop(req_id, {})
     decision = str(entry.get("decision", "deny")).lower().strip()
     if decision in ("session", "allow_session") and not always_prompt:
         _user_revoked_categories.discard(category)

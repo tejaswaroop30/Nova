@@ -51,11 +51,23 @@ def _verify_browser_url_open(url: str, before_wins: dict, extra_keywords: tuple 
     return browser_present, False, last_title
 
 
+def _is_strict_offline() -> bool:
+    try:
+        import screen_agent
+        return bool(screen_agent.is_offline_mode())
+    except Exception:
+        return False
+
+
 def open_url(url: str):
     global _last_youtube_query
+    if _is_strict_offline():
+        return _err("Web browsing is disabled in Strict Offline Mode.")
     url = str(url or "").strip()
     if not url:
         return _err("A website URL is required.")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in url):
+        return _err("Refusing to open URL containing control characters.")
     scheme_match = re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]*):", url)
     if scheme_match:
         if scheme_match.group(1).lower() not in ("http", "https"):
@@ -100,6 +112,8 @@ def search_web(query: str):
 def play_youtube(query: str = "", action: str = "play", index: int = 1):
     """Search YouTube or directly open and play the Nth matching YouTube video."""
     global _last_youtube_query
+    if _is_strict_offline():
+        return _err("YouTube playback and web search are disabled in Strict Offline Mode.")
     from urllib.parse import quote_plus
     import urllib.request
 
