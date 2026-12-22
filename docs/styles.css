@@ -2021,7 +2021,10 @@ body.roadmap-active .nav-shell {
 }
 .cine-hud-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
   background: linear-gradient(90deg, var(--cyan), var(--violet));
   box-shadow: 0 0 10px rgba(56, 232, 255, 0.65);
 }
@@ -2549,27 +2552,32 @@ section[id] {
   filter: none !important;
 }
 
-/* Ultra tier: refined 12px blur (2x faster than 22px + 170% saturate, same luxury look) */
-html[data-perf-tier="ultra"] .liquid-glass {
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
-}
-
-/* High tier: blur only on floating nav shell; sleek translucent obsidian-glass on cards */
-html[data-perf-tier="high"] .liquid-glass {
+/* Ultra & High tiers: avoid per-frame backdrop-filter blur over the live WebGL canvas on scrolling cards;
+   keep subtle GPU blur ONLY on the single fixed navigation shell for buttery-smooth 60 FPS scrolling! */
+html[data-perf-tier="ultra"] .liquid-glass,
+html[data-perf-tier="ultra"] .cine-hud,
+html[data-perf-tier="ultra"] .nj-skip,
+html[data-perf-tier="ultra"] .nj-step,
+html[data-perf-tier="ultra"] .nj-kicker,
+html[data-perf-tier="high"] .liquid-glass,
+html[data-perf-tier="high"] .cine-hud,
+html[data-perf-tier="high"] .nj-skip,
+html[data-perf-tier="high"] .nj-step,
+html[data-perf-tier="high"] .nj-kicker {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background: linear-gradient(
     135deg,
-    rgba(14, 22, 38, 0.84) 0%,
-    rgba(9, 14, 25, 0.78) 55%,
-    rgba(14, 30, 46, 0.82) 100%
+    rgba(14, 22, 38, 0.86) 0%,
+    rgba(9, 14, 25, 0.82) 55%,
+    rgba(14, 30, 46, 0.84) 100%
   );
 }
+html[data-perf-tier="ultra"] .nav-shell.liquid-glass,
 html[data-perf-tier="high"] .nav-shell.liquid-glass {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  background: rgba(8, 13, 24, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(8, 13, 24, 0.78);
 }
 
 /* Medium & Low tiers: zero backdrop-filter over WebGL (up to 70% less GPU compositor load!) */
@@ -2613,7 +2621,7 @@ html[data-perf-tier="low"] .pedestal-stage {
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55) !important;
 }
 
-/* Paint containment on independent content sections for faster scroll compositing */
+/* Paint containment + offscreen skipping on independent content sections for 60 FPS scroll compositing */
 #intro,
 #modes,
 #capabilities,
@@ -2622,4 +2630,6 @@ html[data-perf-tier="low"] .pedestal-stage {
 #setup,
 #finale {
   contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }

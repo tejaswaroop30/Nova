@@ -147,6 +147,9 @@
 
   var jBadge = document.querySelector('.nj-badge');
   var hudRaf = 0;
+  var lastPctStr = '';
+  var lastChapterStr = '';
+  var lastBadgeStr = '';
 
   function flushHudAndJourney() {
     hudRaf = 0;
@@ -158,9 +161,13 @@
 
     var p = clamp01(sy / maxScroll);
     var pct = Math.round(p * 100);
+    var pctStr = String(pct).padStart(3, '0') + '%';
 
-    if (hudFill) hudFill.style.width = (p * 100).toFixed(2) + '%';
-    if (hudPct) hudPct.textContent = String(pct).padStart(3, '0') + '%';
+    if (hudFill) hudFill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    if (hudPct && pctStr !== lastPctStr) {
+      lastPctStr = pctStr;
+      hudPct.textContent = pctStr;
+    }
 
     var activeLabel = chapters[0].label;
     if (jState.inJourney && jState.activeLabel) {
@@ -173,12 +180,19 @@
         if (s && s.top <= offset) activeLabel = chapters[i].label;
       }
     }
-    if (hudChapter) hudChapter.textContent = activeLabel;
+    if (hudChapter && activeLabel !== lastChapterStr) {
+      lastChapterStr = activeLabel;
+      hudChapter.textContent = activeLabel;
+    }
 
-    if (jBadge && jState.inJourney && jState.activeLabel) {
-      jBadge.textContent = jState.activeLabel + ' · ' + String(pct).padStart(3, '0') + '%';
-    } else if (jBadge) {
-      jBadge.textContent = '3D FLIGHT · SCROLL TO TRAVEL';
+    if (jBadge) {
+      var nextBadge = (jState.inJourney && jState.activeLabel)
+        ? (jState.activeLabel + ' · ' + pctStr)
+        : '3D FLIGHT · SCROLL TO TRAVEL';
+      if (nextBadge !== lastBadgeStr) {
+        lastBadgeStr = nextBadge;
+        jBadge.textContent = nextBadge;
+      }
     }
 
     if (hudEl) {

@@ -10,21 +10,21 @@
   var TIER_PRESETS = {
     ultra: {
       tier: 'ultra',
-      maxDpr: 1.5,
-      antialias: true,
-      starCount: 1050,
-      trailCount: 18,
-      gateCount: 12,
+      maxDpr: 1.25,
+      antialias: false,
+      starCount: 820,
+      trailCount: 14,
+      gateCount: 10,
       shardCount: 12,
-      ringSegments: 84,
-      sphereSegments: 28,
-      lights: 3,
+      ringSegments: 72,
+      sphereSegments: 24,
+      lights: 2,
       activeFps: 60,
-      idleFps: 24,
+      idleFps: 20,
       pauseOnIdle: false,
-      roadmapStarCount: 1100,
-      roadmapTubeSegs: 360,
-      roadmapTexSize: 1024,
+      roadmapStarCount: 820,
+      roadmapTubeSegs: 280,
+      roadmapTexSize: 512,
       enableParallax: true
     },
     high: {
@@ -190,27 +190,26 @@
     }
   }
 
-  // Live FPS Watchdog: automatically steps down a tier if frames consistently stutter (<30fps)
+  // Live FPS Watchdog: automatically steps down tiers if frames consistently stutter (<30fps)
   var slowFrameStreak = 0;
-  var lastWatchCheck = performance.now();
-  var downgradedOnce = false;
+  var lastDowngradeTs = 0;
 
   function reportFrameDelta(dtMs) {
-    if (downgradedOnce) return;
-    if (dtMs > 36 && dtMs < 250) {
+    var nowTs = performance.now();
+    if (nowTs - lastDowngradeTs < 2500) return;
+    if (dtMs > 34 && dtMs < 250) {
       slowFrameStreak++;
-      if (slowFrameStreak >= 24) {
+      if (slowFrameStreak >= 18) {
         var idx = TIER_ORDER.indexOf(currentTier);
         if (idx > 0) {
-          downgradedOnce = true;
+          lastDowngradeTs = nowTs;
           setTier(TIER_ORDER[idx - 1]);
         }
         slowFrameStreak = 0;
       }
-    } else if (dtMs <= 26) {
+    } else if (dtMs <= 24) {
       slowFrameStreak = Math.max(0, slowFrameStreak - 1);
     }
-    lastWatchCheck = performance.now();
   }
 
   function setTier(newTier) {

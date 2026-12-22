@@ -590,21 +590,28 @@ if (!journey || !sticky || !container) {
       if (flashEl) flashEl.classList.remove('active');
     }
 
+    const _upOff = camera.userData._upOff || (camera.userData._upOff = new THREE.Vector3(0, 0.22, 0));
+    const _rideCam = camera.userData._rideCam || (camera.userData._rideCam = new THREE.Vector3());
+    const _lookTarget = camera.userData._lookTarget || (camera.userData._lookTarget = new THREE.Vector3());
+    const _overviewPos = camera.userData._overviewPos || (camera.userData._overviewPos = new THREE.Vector3());
+    const _overviewLook = camera.userData._overviewLook || (camera.userData._overviewLook = new THREE.Vector3());
+    const _tanTmp = camera.userData._tanTmp || (camera.userData._tanTmp = new THREE.Vector3());
+
     const point = curve.getPoint(t);
     const tangent = curve.getTangent(t).normalize();
-    const rideCam = point.clone().add(tangent.clone().multiplyScalar(-2.35)).add(new THREE.Vector3(0, 0.22, 0));
+    _rideCam.copy(point).add(_tanTmp.copy(tangent).multiplyScalar(-2.35)).add(_upOff);
     const lookAheadT = Math.min(1, t + 0.035);
     const ahead = curve.getPoint(lookAheadT);
-    const lookTarget = ahead.clone().add(tangent.clone().multiplyScalar(0.45));
+    _lookTarget.copy(ahead).add(_tanTmp.copy(tangent).multiplyScalar(0.45));
 
-    const overviewPos = new THREE.Vector3(0, height * 0.52, 38);
-    const overviewLook = new THREE.Vector3(0, 0, 0);
+    _overviewPos.set(0, height * 0.52, 38);
+    _overviewLook.set(0, 0, 0);
     const zoomBlend = smooth(Math.min(1, p / 0.12));
-    const desiredPos = overviewPos.lerp(rideCam, zoomBlend);
+    const desiredPos = _overviewPos.lerp(_rideCam, zoomBlend);
     const posLerp = reduceMotion ? 1 : 1 - Math.pow(1 - 0.12, frameScale);
     const lookLerp = reduceMotion ? 1 : 1 - Math.pow(1 - 0.16, frameScale);
     camera.position.lerp(desiredPos, posLerp);
-    const desiredLook = overviewLook.lerp(lookTarget, zoomBlend);
+    const desiredLook = _overviewLook.lerp(_lookTarget, zoomBlend);
     camera.userData.lookTarget ??= new THREE.Vector3();
     camera.userData.lookTarget.lerp(desiredLook, lookLerp);
     camera.lookAt(camera.userData.lookTarget);
@@ -613,11 +620,14 @@ if (!journey || !sticky || !container) {
     camera.userData.bank ??= 0;
     camera.userData.bank += (curvatureBank - camera.userData.bank) * (1 - Math.pow(1 - 0.08, frameScale));
     camera.rotation.z = camera.userData.bank;
-    camera.fov = 54 - 13 * zoomBlend;
-    camera.updateProjectionMatrix();
+    const nextFov = 54 - 13 * zoomBlend;
+    if (Math.abs(camera.fov - nextFov) > 0.02) {
+      camera.fov = nextFov;
+      camera.updateProjectionMatrix();
+    }
 
-    key.position.copy(point).add(new THREE.Vector3(5, 5, 5));
-    fill.position.copy(point).add(new THREE.Vector3(-5, -3, -5));
+    key.position.set(point.x + 5, point.y + 5, point.z + 5);
+    fill.position.set(point.x - 5, point.y - 3, point.z - 5);
     renderer.render(scene, camera);
 
     if (isInView && !document.hidden) {

@@ -50,29 +50,56 @@
     });
   }
 
-  // 3. Liquid Glass specular cursor tracking + 3D spatial tilt stages (high/ultra desktop tiers only)
+  // 3. Liquid Glass specular cursor tracking + 3D spatial tilt stages (rAF-coalesced, cached rect — zero layout thrashing)
   var perfTier = window.__novaPerf ? window.__novaPerf.tier : 'medium';
   if (!reduceMotion && !isCoarse && (perfTier === 'high' || perfTier === 'ultra')) {
     document.querySelectorAll('.liquid-glass').forEach(function (el) {
-      el.addEventListener('pointermove', function (e) {
-        var r = el.getBoundingClientRect();
-        var x = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
-        var y = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
-        el.style.setProperty('--mx', x.toFixed(1) + '%');
-        el.style.setProperty('--my', y.toFixed(1) + '%');
+      var rect = null;
+      var raf = 0;
+      var lastX = 0, lastY = 0;
+      el.addEventListener('pointerenter', function () {
+        rect = el.getBoundingClientRect();
       }, { passive: true });
+      el.addEventListener('pointermove', function (e) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          var r = rect || el.getBoundingClientRect();
+          var x = ((lastX - r.left) / Math.max(1, r.width)) * 100;
+          var y = ((lastY - r.top) / Math.max(1, r.height)) * 100;
+          el.style.setProperty('--mx', x.toFixed(1) + '%');
+          el.style.setProperty('--my', y.toFixed(1) + '%');
+        });
+      }, { passive: true });
+      el.addEventListener('pointerleave', function () { rect = null; }, { passive: true });
     });
 
     document.querySelectorAll('[data-tilt-stage]').forEach(function (stage) {
       var wrap = stage.parentElement || stage;
       var maxTilt = parseFloat(stage.getAttribute('data-tilt-max') || '7');
+      var rect = null;
+      var raf = 0;
+      var lastX = 0, lastY = 0;
+      wrap.addEventListener('pointerenter', function () {
+        rect = wrap.getBoundingClientRect();
+      }, { passive: true });
       wrap.addEventListener('pointermove', function (e) {
-        var r = wrap.getBoundingClientRect();
-        var nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
-        var ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
-        stage.style.transform = 'rotateX(' + (-ny * maxTilt).toFixed(2) + 'deg) rotateY(' + (nx * maxTilt).toFixed(2) + 'deg)';
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          var r = rect || wrap.getBoundingClientRect();
+          var nx = ((lastX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+          var ny = ((lastY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+          stage.style.transform = 'rotateX(' + (-ny * maxTilt).toFixed(2) + 'deg) rotateY(' + (nx * maxTilt).toFixed(2) + 'deg)';
+        });
       }, { passive: true });
       wrap.addEventListener('pointerleave', function () {
+        rect = null;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
         stage.style.transform = 'rotateX(0deg) rotateY(0deg)';
       });
     });

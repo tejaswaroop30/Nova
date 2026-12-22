@@ -107,8 +107,8 @@
       .js .reveal:not(.is-visible) { opacity: 1; transform: none; }
     }
   </style>
-  <script src="perf.js?v=9"></script>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <script src="perf.js?v=11"></script>
+  <link rel="stylesheet" href="styles.css?v=11">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -412,7 +412,7 @@
               <div class="req-slab">
                 <h3>What Offline Mode Requires</h3>
                 <ul class="check-list">
-                  <li><strong>Zero Internet Needed:</strong> Deterministic commands, Vosk voice, SAPI TTS, Safe Python, and TF-IDF Local Knowledge work completely offline.</li>
+                  <li><strong>Zero Internet Needed:</strong> Deterministic commands, Vosk wake-word, local Offline Whisper ONNX transcription, Owner Voice Lock, SAPI TTS, Safe Python, and TF-IDF Local Knowledge work completely offline.</li>
                   <li><strong>Optional Ollama Models:</strong> Pull <code>qwen2.5:3b</code> and <code>moondream</code> for local AI reasoning and vision.</li>
                   <li><strong>Unavailable Offline:</strong> Live web search and Gemini Live cloud audio require internet.</li>
                 </ul>
@@ -430,7 +430,7 @@
               <div>
                 <h3>Local-First Speed with Cloud Intelligence on Demand</h3>
                 <ul class="check-list">
-                  <li><strong>Fast Local Reflexes:</strong> Everyday Windows actions run locally while complex queries use Gemini Live when online.</li>
+                  <li><strong>Fast Local Reflexes &amp; Owner Voice Lock:</strong> Everyday Windows actions run locally while complex queries use Gemini Live &amp; Fast Audio STT when online — with optional local ECAPA-TDNN512 ONNX Owner Voice Lock to respond only to your enrolled voice in crowded rooms.</li>
                   <li><strong>Consistent Audio State:</strong> Mic Listening, Spoken Replies, and Text Mode Lock stay synchronized across all mode switches.</li>
                   <li><strong>Graceful Continuity:</strong> If internet drops, local commands, offline SAPI speech, and Ollama remain ready.</li>
                 </ul>
@@ -758,7 +758,7 @@
             </div>
 
             <div class="disclosure-box">
-              <strong>Honest Privacy Disclosure:</strong> In Online Mode, prompts, voice audio, and triggered screen captures are sent to the Google Gemini API. Local chat history, memories, tasks, permission audit logs, workflows, Ollama preferences, and knowledge indexes are encrypted at rest with Windows DPAPI (<code>CryptProtectData</code>) scoped to your Windows user account, with automatic secret redaction (Google, OpenAI, GitHub, AWS, Slack tokens &amp; private keys) across chat, attachments, workflows, and logs, plus a hardened AST Python sandbox, strict app/folder allowlists, and SSRF-protected calendar fetching.
+              <strong>Honest Privacy Disclosure:</strong> In Online Mode, prompts, verified voice audio, and triggered screen captures are sent to the Google Gemini API. When <strong>Owner Voice Lock</strong> is enabled, local ECAPA-TDNN512 ONNX speaker verification runs on-device before any audio is uploaded or executed. Local chat history, voice profile, memories, tasks, permission audit logs, workflows, Ollama preferences, and knowledge indexes are encrypted at rest with Windows DPAPI (<code>CryptProtectData</code>) scoped to your Windows user account, with automatic secret redaction (Google, OpenAI, GitHub, AWS, Slack tokens &amp; private keys) across chat, attachments, workflows, and logs, plus a hardened AST Python sandbox, strict app/folder allowlists, and SSRF-protected calendar fetching.
             </div>
           </div>
 
@@ -804,7 +804,7 @@
           <article class="editorial-panel reveal">
             <h3>Current Status &amp; Limitations</h3>
             <ul class="check-list" style="margin-top:14px;">
-              <li><strong>Published Beta Release (<code>v2.1.0-beta</code>):</strong> Distributed as a Windows Source + One-Click Launcher ZIP (<code>48.61 MB</code>) using official signed Python (avoiding Windows 11 Smart App Control blocks on unsigned <code>.exe</code> files), with a SHA-256 verified 1-click in-app updater, automatic rollback on failure, and <code>494</code> passing automated security, SkyCore Ultra Mode &amp; regression tests.</li>
+              <li><strong>Published Beta Release (<code>v2.1.0-beta</code>):</strong> Distributed as a Windows Source + One-Click Launcher ZIP (<code>48.61 MB</code>) using official signed Python (avoiding Windows 11 Smart App Control blocks on unsigned <code>.exe</code> files), with a SHA-256 verified 1-click in-app updater, automatic rollback on failure, and <code>588</code> passing automated security, voice, SkyCore Ultra Mode &amp; regression tests.</li>
               <li><strong>Windows-Only:</strong> Relies on Windows UIAutomation, SAPI TTS, DPAPI encryption, and Win32 APIs.</li>
               <li><strong>Optional Local AI Hardware:</strong> Running Ollama models locally requires sufficient RAM/VRAM; CPU-only fallback is available in Settings.</li>
             </ul>
@@ -859,7 +859,7 @@ ollama pull moondream</code></pre>
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong style="color:var(--text);">Nova</strong> &mdash; Open-source Windows AI desktop assistant. Python · PySide6 · Gemini Live · Vosk · Windows SAPI · Ollama.
+        <strong style="color:var(--text);">Nova</strong> &mdash; Open-source Windows AI desktop assistant. Python · PySide6 · Gemini Live · Whisper ONNX · Owner Voice Lock · Vosk · Windows SAPI · Ollama.
       </div>
       <div class="footer-links">
         <a href="https://github.com/tejaswaroop30/Nova/releases/tag/v2.1.0-beta" target="_blank" rel="noopener noreferrer">v2.1.0-beta Release</a>
@@ -874,9 +874,9 @@ ollama pull moondream</code></pre>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-  <script type="module" src="scene.js?v=9"></script>
-  <script src="app.js?v=10" defer></script>
-  <script src="cinematic.js?v=9" defer></script>
-  <script type="module" src="spiral-roadmap.js?v=10"></script>
+  <script type="module" src="scene.js?v=11"></script>
+  <script src="app.js?v=11" defer></script>
+  <script src="cinematic.js?v=11" defer></script>
+  <script type="module" src="spiral-roadmap.js?v=11"></script>
 </body>
 </html>
